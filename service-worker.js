@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gh-dzienniczek-v1.10';
+const CACHE_NAME = 'gh-dzienniczek-v1.12';
 const STATE_CACHE = 'gh-dzienniczek-reminder-state-v1';
 const STATE_URL = new URL('./__reminder_state__', self.registration.scope).href;
 
@@ -6,15 +6,19 @@ const ASSETS = [
   './',
   './index.html',
   './style.css',
+  './style.css?v=1.12',
   './app.js',
+  './app.js?v=1.12',
   './manifest.json',
   './app-version.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-192.png?v=1.12',
+  './icon-512.png',
+  './icon-512.png?v=1.12'
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS.map((asset) => new Request(asset, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

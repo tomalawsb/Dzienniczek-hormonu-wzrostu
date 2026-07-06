@@ -1,0 +1,11 @@
+Dzienniczek hormonu wzrostu PWA
+Wersja 1.12 - 0607260810
+
+Poprawki:
+- Naprawiono obsługę przycisków przez bezpieczne bindowanie zdarzeń. Błąd jednego elementu nie powinien zatrzymywać całego interfejsu.
+- Przycisk „Importuj kopię JSON” przywrócono jako zwykły przycisk z programowym wyborem pliku.
+- Dodano szybkie przyciski miejsca w ręcznym wpisie: lewy brzuch, prawy brzuch, lewe udo, prawe udo.
+- Uporządkowano menu: „Historia” zmieniono na „Raporty”, a „Więcej” na „Ustawienia”.
+- Ikona aplikacji używa polskiego skrótu „HW”.
+- Ikony 192/512 px są pełnotłowe RGB, bez przezroczystych krawędzi powodujących białe obwódki na Androidzie.
+- Podniesiono cache service workera do 1.12 i wymuszono świeże pobranie plików podczas instalacji aktualizacji.

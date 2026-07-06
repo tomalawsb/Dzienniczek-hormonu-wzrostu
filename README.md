@@ -1,6 +1,6 @@
 # Dzienniczek hormonu wzrostu
 
-Wersja: **1.10 - 0607260700**
+Wersja: **1.12 - 0607260810**
 
 Aplikacja do zapisywania podań hormonu wzrostu na telefonie i komputerze.
 
@@ -74,8 +74,8 @@ Przypomnienie zależy od ustawień telefonu i przeglądarki. Dla pewności nie n
 |---|---|
 | `Alt + 1` | Dzisiaj |
 | `Alt + 2` | Kalendarz |
-| `Alt + 3` | Historia |
-| `Alt + 4` | Więcej |
+| `Alt + 3` | Raporty |
+| `Alt + 4` | Ustawienia |
 | `Alt + M` | Mikrofon |
 | `Alt + N` | Dodaj lub edytuj dzisiejszy wpis |
 | `Alt + P` | Raport PDF |
@@ -153,3 +153,21 @@ Nie pytają o opis commita. Przed wysłaniem wykonują kontrolę projektu. Skryp
 - Ręczne dodawanie wpisu jest prostsze: formularz wstawia proponowane miejsce, ma przycisk „Godzina teraz” i krótki wybór miejsca.
 - Kalendarz otwiera dodawanie/edycję dla wybranego dnia, a nie zawsze dla dzisiaj.
 - Uporządkowano tekst zgód aplikacji i poprawiono zapasowy numer wersji.
+
+
+## Zmiany w wersji 1.11 - 0607260740
+
+- poprawiono import kopii JSON na telefonach i w trybie PWA: przycisk importu jest teraz etykietą pola pliku, więc systemowy wybór pliku otwiera się bezpośrednio po dotknięciu,
+- zachowano obsługę klawiatury dla importu przez Enter lub Spację,
+- doprecyzowano, że data rozpoczęcia ampułki jest zapisywana w lokalnych danych aplikacji jako `settings.ampouleStartDate`.
+
+
+## Zmiany w wersji 1.12 - 0607260810
+
+- poprawiono obsługę przycisków tak, aby pojedynczy błąd JavaScript nie blokował reszty interfejsu,
+- przywrócono import JSON jako zwykły przycisk z bezpiecznym otwieraniem wyboru pliku,
+- dodano szybkie przyciski wyboru miejsca w ręcznym wpisie: lewy/prawy brzuch oraz lewe/prawe udo,
+- uporządkowano nazwy w menu: „Raporty” i „Ustawienia”,
+- zmieniono ikonę aplikacji na polski skrót „HW”,
+- ikony są pełnotłowe, bez przezroczystych/białych obwódek na Androidzie,
+- podniesiono cache service workera do wersji 1.12 i dodano pobieranie świeżych plików przy aktualizacji.

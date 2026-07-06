@@ -480,6 +480,14 @@ h2 { margin: 0; font-size: clamp(1.15rem, 1.5vw, 1.45rem); line-height: 1.2; }
 .button--danger:hover { background: #ffe4e4; }
 .button--small { min-height: 42px; padding: 8px 14px; border-radius: 12px; }
 .button-stack { display: grid; gap: 10px; }
+.backup-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 
 .link-button, .text-button, .mini-button, .icon-button {
   border: 0;
@@ -678,6 +686,23 @@ textarea { resize: vertical; }
 .form-grid label { display: grid; gap: 7px; color: var(--muted); font-size: .84rem; font-weight: 700; }
 .form-grid label small { color: var(--muted); font-size: .76rem; line-height: 1.35; font-weight: 500; }
 .entry-quick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.entry-place-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.place-preset {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface-soft);
+  font-weight: 850;
+}
+.place-preset:hover { border-color: rgba(22, 184, 165, .45); background: var(--primary-soft); color: #087d6f; }
+
 .form-field--wide { grid-column: 1 / -1; }
 .toggle-row {
   display: grid;
@@ -1036,6 +1061,7 @@ kbd { display: inline-block; min-width: 24px; padding: 3px 6px; border: 1px soli
   }
   .place-option-row { grid-template-columns: 1fr; }
   .entry-quick-actions .button { flex: 1 1 100%; }
+  .entry-place-presets { grid-template-columns: 1fr 1fr; }
   .permission-card { grid-template-columns: 1fr; }
   .permission-card .button { justify-self: start; }
   .permission-status { grid-column: auto; }

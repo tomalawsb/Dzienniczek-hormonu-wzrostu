@@ -7,9 +7,9 @@
   <meta name="description" content="Prywatny dzienniczek podań hormonu wzrostu z obsługą głosową, klawiaturą, kalendarzem i historią.">
   <title>Dzienniczek hormonu wzrostu</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icon-192.png" sizes="192x192">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="./icon-192.png?v=1.12" sizes="192x192">
+  <link rel="apple-touch-icon" href="./icon-192.png?v=1.12">
+  <link rel="stylesheet" href="./style.css?v=1.12">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -37,12 +37,12 @@
         </button>
         <button class="nav-button" type="button" data-view="history">
           <span class="nav-icon" aria-hidden="true">↺</span>
-          <span>Historia</span>
+          <span>Raporty</span>
           <kbd>Alt+3</kbd>
         </button>
         <button class="nav-button" type="button" data-view="more">
           <span class="nav-icon" aria-hidden="true">•••</span>
-          <span>Więcej</span>
+          <span>Ustawienia</span>
           <kbd>Alt+4</kbd>
         </button>
       </nav>
@@ -245,7 +245,7 @@
           <div class="page-heading page-heading--split-mobile">
             <div>
               <p class="eyebrow">Wszystkie wpisy</p>
-              <h1 id="history-heading">Historia podań</h1>
+              <h1 id="history-heading">Raporty i historia</h1>
             </div>
             <div class="page-heading-actions">
               <button class="button button--ghost button--small" type="button" data-go-home>← Dzisiaj</button>
@@ -307,7 +307,7 @@
           <div class="page-heading page-heading--split-mobile">
             <div>
               <p class="eyebrow">Konfiguracja</p>
-              <h1 id="more-heading">Ustawienia i dane</h1>
+              <h1 id="more-heading">Ustawienia</h1>
             </div>
             <div class="page-heading-actions">
               <button class="button button--ghost button--small" type="button" data-go-home>← Dzisiaj</button>
@@ -431,7 +431,7 @@
                 <button id="export-json-button" class="button button--secondary button--small" type="button">Eksportuj kopię JSON</button>
                 <button id="export-csv-button" class="button button--secondary button--small" type="button">Eksportuj historię CSV</button>
                 <button id="import-button" class="button button--secondary button--small" type="button">Importuj kopię JSON</button>
-                <input id="import-file" class="sr-only" type="file" accept="application/json,.json">
+                <input id="import-file" class="backup-file-input" type="file" accept="application/json,.json" aria-label="Wybierz plik kopii JSON">
                 <button id="clear-data-button" class="button button--danger button--small" type="button">Usuń wszystkie wpisy</button>
               </div>
             </article>
@@ -477,10 +477,10 @@
           <span aria-hidden="true">▦</span><span>Kalendarz</span>
         </button>
         <button class="mobile-nav-button" type="button" data-view="history">
-          <span aria-hidden="true">↺</span><span>Historia</span>
+          <span aria-hidden="true">↺</span><span>Raporty</span>
         </button>
         <button class="mobile-nav-button" type="button" data-view="more">
-          <span aria-hidden="true">•••</span><span>Więcej</span>
+          <span aria-hidden="true">⚙</span><span>Ustawienia</span>
         </button>
       </nav>
     </div>
@@ -531,8 +531,14 @@
 
       <input id="entry-id" type="hidden">
       <div class="entry-quick-actions" aria-label="Szybkie uzupełnienie wpisu">
-        <button id="entry-suggestion-button" class="button button--secondary button--small" type="button">Wstaw proponowane miejsce</button>
+        <button id="entry-suggestion-button" class="button button--secondary button--small" type="button">Proponowane miejsce</button>
         <button id="entry-current-time-button" class="button button--secondary button--small" type="button">Godzina teraz</button>
+      </div>
+      <div class="entry-place-presets" aria-label="Szybki wybór miejsca wkłucia">
+        <button class="place-preset" type="button" data-entry-place="lewa|brzuch">Lewy brzuch</button>
+        <button class="place-preset" type="button" data-entry-place="prawa|brzuch">Prawy brzuch</button>
+        <button class="place-preset" type="button" data-entry-place="lewa|udo">Lewe udo</button>
+        <button class="place-preset" type="button" data-entry-place="prawa|udo">Prawe udo</button>
       </div>
       <div class="form-grid">
         <label>
@@ -617,6 +623,6 @@
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="live-region" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=1.12" defer></script>
 </body>
 </html>

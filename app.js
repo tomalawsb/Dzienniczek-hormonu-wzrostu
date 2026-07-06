@@ -131,107 +131,124 @@
   }
 
   function bindEvents() {
-    document.querySelectorAll('[data-view]').forEach((button) => {
-      button.addEventListener('click', () => switchView(button.dataset.view));
+    const on = (target, type, handler, options) => {
+      if (!target || typeof target.addEventListener !== 'function') {
+        console.warn('Brak elementu do obsługi zdarzenia:', type, target);
+        return;
+      }
+      target.addEventListener(type, (event) => {
+        try {
+          handler(event);
+        } catch (error) {
+          console.error('Błąd obsługi przycisku:', error);
+          showToast('Wystąpił błąd przycisku. Odśwież aplikację i spróbuj ponownie.', 'error', 7000);
+        }
+      }, options);
+    };
+
+    const onAll = (selector, type, handler, options) => {
+      document.querySelectorAll(selector).forEach((target) => on(target, type, handler, options));
+    };
+
+    onAll('[data-view]', 'click', (event) => switchView(event.currentTarget.dataset.view));
+    onAll('[data-go-home]', 'click', () => switchView('today'));
+    onAll('[data-open-entry]', 'click', (event) => {
+      const mode = event.currentTarget.dataset.openEntry || 'today';
+      openEntryForDate(mode === 'selected' ? selectedCalendarDate : localDateISO());
     });
 
-    document.querySelectorAll('[data-go-home]').forEach((button) => {
-      button.addEventListener('click', () => switchView('today'));
-    });
-
-    document.querySelectorAll('[data-open-entry]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const mode = button.dataset.openEntry || 'today';
-        openEntryForDate(mode === 'selected' ? selectedCalendarDate : localDateISO());
-      });
-    });
-
-    el['date-chip'].addEventListener('click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-date'));
-    el['place-field'].addEventListener('click', openPlacePicker);
-    el['dose-chip'].addEventListener('click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-dose'));
-    el['time-chip'].addEventListener('click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-time'));
-    el['place-picker-options'].addEventListener('click', handlePlacePickerSelection);
-    el['place-picker-edit-button'].addEventListener('click', openPlaceDetailsFromPicker);
-    el['place-picker-close-button'].addEventListener('click', closePlacePicker);
-    el['place-picker-dialog'].addEventListener('click', (event) => {
+    on(el['date-chip'], 'click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-date'));
+    on(el['place-field'], 'click', openPlacePicker);
+    on(el['dose-chip'], 'click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-dose'));
+    on(el['time-chip'], 'click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-time'));
+    on(el['place-picker-options'], 'click', handlePlacePickerSelection);
+    on(el['place-picker-edit-button'], 'click', openPlaceDetailsFromPicker);
+    on(el['place-picker-close-button'], 'click', closePlacePicker);
+    on(el['place-picker-dialog'], 'click', (event) => {
       if (event.target === el['place-picker-dialog']) closePlacePicker();
     });
-    el['recommended-save-button'].addEventListener('click', saveRecommendedDraft);
-    el['recommended-manual-button'].addEventListener('click', openAmpouleSettings);
-    el['ampoule-start-main-button'].addEventListener('click', setAmpouleStartToday);
-    el['voice-button'].addEventListener('click', toggleVoiceRecognition);
-    el['save-button'].addEventListener('click', saveQuickDraft);
-    el['skip-button'].addEventListener('click', prepareSkippedDraft);
+    on(el['recommended-save-button'], 'click', saveRecommendedDraft);
+    on(el['recommended-manual-button'], 'click', openAmpouleSettings);
+    on(el['ampoule-start-main-button'], 'click', setAmpouleStartToday);
+    on(el['voice-button'], 'click', toggleVoiceRecognition);
+    on(el['save-button'], 'click', saveQuickDraft);
+    on(el['skip-button'], 'click', prepareSkippedDraft);
 
-    el['entry-form'].addEventListener('submit', handleEntrySubmit);
-    el['entry-suggestion-button'].addEventListener('click', applySuggestedPlaceToEntryForm);
-    el['entry-current-time-button'].addEventListener('click', setEntryFormTimeNow);
-    el['dialog-close-button'].addEventListener('click', closeEntryDialog);
-    el['dialog-cancel-button'].addEventListener('click', closeEntryDialog);
-    el['delete-entry-button'].addEventListener('click', deleteEntryFromDialog);
-    el['entry-status'].addEventListener('change', updateEntryRequirements);
-    el['entry-dialog'].addEventListener('click', (event) => {
+    on(el['entry-form'], 'submit', handleEntrySubmit);
+    on(el['entry-suggestion-button'], 'click', applySuggestedPlaceToEntryForm);
+    onAll('[data-entry-place]', 'click', setEntryPlaceFromButton);
+    on(el['entry-current-time-button'], 'click', setEntryFormTimeNow);
+    on(el['dialog-close-button'], 'click', closeEntryDialog);
+    on(el['dialog-cancel-button'], 'click', closeEntryDialog);
+    on(el['delete-entry-button'], 'click', deleteEntryFromDialog);
+    on(el['entry-status'], 'change', updateEntryRequirements);
+    on(el['entry-dialog'], 'click', (event) => {
       if (event.target === el['entry-dialog']) closeEntryDialog();
     });
+    on(el['entry-dialog'], 'cancel', (event) => {
+      event.preventDefault();
+      closeEntryDialog();
+    });
 
-    el['calendar-prev'].addEventListener('click', () => changeCalendarMonth(-1));
-    el['calendar-next'].addEventListener('click', () => changeCalendarMonth(1));
-    el['add-for-selected-day'].addEventListener('click', openOrEditSelectedDay);
-    el['calendar-grid'].addEventListener('keydown', handleCalendarKeydown);
+    on(el['calendar-prev'], 'click', () => changeCalendarMonth(-1));
+    on(el['calendar-next'], 'click', () => changeCalendarMonth(1));
+    on(el['add-for-selected-day'], 'click', openOrEditSelectedDay);
+    on(el['calendar-grid'], 'keydown', handleCalendarKeydown);
 
     [el['history-search'], el['status-filter'], el['site-filter']].forEach((control) => {
-      control.addEventListener('input', renderHistory);
-      control.addEventListener('change', renderHistory);
+      on(control, 'input', renderHistory);
+      on(control, 'change', renderHistory);
     });
-    el['history-table-body'].addEventListener('click', handleHistoryAction);
-    el['selected-day-entries'].addEventListener('click', handleDayDetailsAction);
+    on(el['history-table-body'], 'click', handleHistoryAction);
+    on(el['selected-day-entries'], 'click', handleDayDetailsAction);
 
-    el['save-settings-button'].addEventListener('click', saveSettings);
-    el['save-voice-settings-button'].addEventListener('click', saveVoiceSettings);
-    el['ampoule-start-today-button'].addEventListener('click', setAmpouleStartToday);
-    el['save-reminder-button'].addEventListener('click', saveReminderSettings);
-    el['request-notification-button'].addEventListener('click', requestNotificationPermission);
-    el['test-notification-button'].addEventListener('click', testReminderNotification);
-    el['export-pdf-button'].addEventListener('click', exportPdf);
-    el['export-word-button'].addEventListener('click', exportWord);
-    el['export-json-button'].addEventListener('click', exportJson);
-    el['export-csv-button'].addEventListener('click', exportCsv);
-    el['import-button'].addEventListener('click', () => el['import-file'].click());
-    el['import-file'].addEventListener('change', importJson);
-    el['clear-data-button'].addEventListener('click', clearAllEntries);
+    on(el['save-settings-button'], 'click', saveSettings);
+    on(el['save-voice-settings-button'], 'click', saveVoiceSettings);
+    on(el['ampoule-start-today-button'], 'click', setAmpouleStartToday);
+    on(el['save-reminder-button'], 'click', saveReminderSettings);
+    on(el['request-notification-button'], 'click', requestNotificationPermission);
+    on(el['test-notification-button'], 'click', testReminderNotification);
+    on(el['export-pdf-button'], 'click', exportPdf);
+    on(el['export-word-button'], 'click', exportWord);
+    on(el['export-json-button'], 'click', exportJson);
+    on(el['export-csv-button'], 'click', exportCsv);
+    on(el['import-button'], 'click', openImportFilePicker);
+    on(el['import-button'], 'keydown', handleImportKeyboard);
+    on(el['import-file'], 'change', importJson);
+    on(el['clear-data-button'], 'click', clearAllEntries);
 
-    el['permission-microphone-button'].addEventListener('click', requestMicrophonePermission);
-    el['permission-notification-button'].addEventListener('click', requestNotificationPermission);
-    el['permission-storage-button'].addEventListener('click', requestPersistentStorage);
-    el['permissions-finish-button'].addEventListener('click', finishPermissionsOnboarding);
-    el['permissions-skip-button'].addEventListener('click', skipPermissionsOnboarding);
-    el['open-permissions-button'].addEventListener('click', openPermissionsDialog);
-    el['permissions-dialog'].addEventListener('cancel', () => {
+    on(el['permission-microphone-button'], 'click', requestMicrophonePermission);
+    on(el['permission-notification-button'], 'click', requestNotificationPermission);
+    on(el['permission-storage-button'], 'click', requestPersistentStorage);
+    on(el['permissions-finish-button'], 'click', finishPermissionsOnboarding);
+    on(el['permissions-skip-button'], 'click', skipPermissionsOnboarding);
+    on(el['open-permissions-button'], 'click', openPermissionsDialog);
+    on(el['permissions-dialog'], 'cancel', () => {
       if (!data.meta.onboardingCompleted) skipPermissionsOnboarding({ silent: true });
     });
 
     [el['header-install-button'], el['desktop-install-button'], el['settings-install-button']].forEach((button) => {
-      button.addEventListener('click', installPwa);
+      on(button, 'click', installPwa);
     });
 
-    window.addEventListener('beforeinstallprompt', (event) => {
+    on(window, 'beforeinstallprompt', (event) => {
       event.preventDefault();
       deferredInstallPrompt = event;
       updateOnlineInstallState();
     });
-    window.addEventListener('appinstalled', () => {
+    on(window, 'appinstalled', () => {
       deferredInstallPrompt = null;
       updateOnlineInstallState();
       showToast('Aplikacja została zainstalowana.', 'success');
     });
 
-    document.addEventListener('keydown', handleGlobalKeyboard);
-    window.addEventListener('focus', handleAppResume);
-    document.addEventListener('visibilitychange', () => {
+    on(document, 'keydown', handleGlobalKeyboard);
+    on(window, 'focus', handleAppResume);
+    on(document, 'visibilitychange', () => {
       if (document.visibilityState === 'visible') handleAppResume();
     });
-    window.addEventListener('hashchange', () => switchView(viewFromHash(), { updateHash: false, focus: false, smooth: false }));
-    window.addEventListener('storage', (event) => {
+    on(window, 'hashchange', () => switchView(viewFromHash(), { updateHash: false, focus: false, smooth: false }));
+    on(window, 'storage', (event) => {
       if (event.key === STORAGE_KEY) {
         data = loadData();
         resetQuickDraftForToday();
@@ -923,6 +940,18 @@
     if (!el['entry-unit'].value) el['entry-unit'].value = data.settings.unit;
     updateEntryRequirements();
     showToast(`Wstawiono: ${formatPlace(suggestion.side, suggestion.site)}.`, 'success');
+  }
+
+  function setEntryPlaceFromButton(event) {
+    const [side, site] = String(event.currentTarget.dataset.entryPlace || '').split('|');
+    if (!ALLOWED_SIDES.has(side) || !ALLOWED_SITES.has(site)) return;
+    el['entry-status'].value = 'given';
+    el['entry-side'].value = side;
+    el['entry-site'].value = site;
+    if (!el['entry-dose'].value) el['entry-dose'].value = data.settings.defaultDose;
+    if (!el['entry-unit'].value) el['entry-unit'].value = data.settings.unit;
+    updateEntryRequirements();
+    showToast(`Wybrano: ${formatPlace(side, site)}.`, 'success');
   }
 
   function setEntryFormTimeNow() {
@@ -1741,6 +1770,26 @@
     showToast('Pobrano historię CSV.', 'success');
   }
 
+  function openImportFilePicker() {
+    if (!el['import-file']) {
+      showToast('Nie znaleziono pola importu pliku.', 'error');
+      return;
+    }
+    el['import-file'].value = '';
+    try {
+      el['import-file'].click();
+    } catch (error) {
+      console.error('Nie udało się otworzyć wyboru pliku:', error);
+      showToast('Nie udało się otworzyć wyboru pliku. Spróbuj z przeglądarki zamiast skrótu PWA.', 'error', 7000);
+    }
+  }
+
+  function handleImportKeyboard(event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    openImportFilePicker();
+  }
+
   async function importJson(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -2376,7 +2425,7 @@
       const version = await response.json();
       el['version-label'].textContent = `Wersja ${version.version}`;
     } catch (error) {
-      el['version-label'].textContent = 'Wersja 1.10 - 0607260700';
+      el['version-label'].textContent = 'Wersja 1.12 - 0607260810';
     }
   }
 

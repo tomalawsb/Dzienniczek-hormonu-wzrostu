@@ -1,0 +1,16 @@
+RAPORT ZMIAN 1.11 - 0607260740
+
+1. Poprawiono przycisk importu kopii JSON.
+   - Zmieniono przycisk na etykietę pola pliku: label[for="import-file"].
+   - Dzięki temu wybór pliku działa stabilniej na telefonach i w zainstalowanej aplikacji PWA.
+   - Usunięto zależność od kliknięcia wywoływanego wyłącznie z JavaScript.
+
+2. Zachowano dostępność z klawiatury.
+   - Enter i Spacja nadal otwierają wybór pliku.
+
+3. Miejsce zapisu startu ampułki.
+   - Data startu ampułki jest w localStorage pod kluczem dzienniczek-hormonu-wzrostu-v1.
+   - W strukturze danych znajduje się w: settings.ampouleStartDate.
+   - Numer ampułki: settings.ampouleStartNumber.
+   - Pojemność ampułki: settings.ampouleVolumeMl.
+   - Zużycie w ml na dawkę: settings.ampouleDoseMl.
