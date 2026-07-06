@@ -79,7 +79,7 @@
 
           <article class="card action-card" aria-labelledby="main-action-heading">
             <div class="action-card__content">
-              <p class="eyebrow">Dzisiejsza propozycja</p>
+              <p class="eyebrow">Najważniejsze dzisiaj</p>
               <h2 id="main-action-heading">Proponowane miejsce: —</h2>
               <p id="main-action-text" class="muted">Sprawdź propozycję, dawkę i godzinę przed zapisaniem.</p>
               <div id="ampoule-alert" class="ampoule-alert" role="status" aria-live="polite">
@@ -88,11 +88,29 @@
               </div>
             </div>
             <div class="action-card__actions">
-              <button id="recommended-save-button" class="button button--primary" type="button">Użyj propozycji</button>
+              <button id="recommended-save-button" class="button button--primary" type="button">Wstaw propozycję</button>
               <button id="ampoule-start-main-button" class="button button--secondary is-hidden" type="button">Rozpocznij ampułkę dzisiaj</button>
               <button id="recommended-manual-button" class="button button--secondary is-hidden" type="button">Ustaw ampułkę</button>
             </div>
           </article>
+
+          <div class="priority-grid" aria-label="Najważniejsze informacje dzisiaj">
+            <article class="priority-card priority-card--status">
+              <span>Status</span>
+              <strong id="priority-status">—</strong>
+              <small id="priority-status-note">—</small>
+            </article>
+            <article class="priority-card">
+              <span>Miejsce</span>
+              <strong id="priority-place">—</strong>
+              <small id="priority-place-note">—</small>
+            </article>
+            <article class="priority-card">
+              <span>Ampułka</span>
+              <strong id="priority-ampoule">—</strong>
+              <small id="priority-ampoule-note">—</small>
+            </article>
+          </div>
 
           <div class="today-layout">
             <article class="card injection-card">
@@ -159,9 +177,6 @@
                     <strong id="last-place">Brak wcześniejszych wpisów</strong>
                   </div>
                 </div>
-                <span id="suggested-place" hidden></span>
-                <strong id="ampoule-status" hidden>Ustaw rozpoczęcie</strong>
-                <button id="use-suggestion-button" class="mini-button is-hidden" type="button" hidden aria-hidden="true"></button>
               </article>
 
               <article class="card calendar-preview-card">
@@ -191,7 +206,7 @@
             </div>
             <div class="page-heading-actions">
               <button class="button button--ghost button--small" type="button" data-go-home>← Dzisiaj</button>
-              <button class="button button--primary button--small" type="button" data-open-entry>Dodaj wpis</button>
+              <button class="button button--primary button--small" type="button" data-open-entry="selected">Dodaj / edytuj wybrany dzień</button>
             </div>
           </div>
 
@@ -219,7 +234,7 @@
                   <p class="eyebrow">Wybrany dzień</p>
                   <h2 id="selected-day-label">—</h2>
                 </div>
-                <button id="add-for-selected-day" class="mini-button" type="button">Dodaj</button>
+                <button id="add-for-selected-day" class="mini-button" type="button">Dodaj / edytuj</button>
               </div>
               <div id="selected-day-entries" class="day-entry-list"></div>
             </aside>
@@ -234,7 +249,7 @@
             </div>
             <div class="page-heading-actions">
               <button class="button button--ghost button--small" type="button" data-go-home>← Dzisiaj</button>
-              <button class="button button--primary button--small" type="button" data-open-entry>Dodaj wpis</button>
+              <button class="button button--primary button--small" type="button" data-open-entry="today">Dodaj dzisiaj</button>
             </div>
           </div>
 
@@ -317,7 +332,8 @@
                   </select>
                 </label>
                 <label>
-                  <span>Typowa godzina</span>
+                  <span>Godzina propozycji</span>
+                  <small>Używana tylko jako godzina zapasowa. Nowy wpis dzisiejszy dostaje aktualną godzinę.</small>
                   <input id="settings-time" type="time">
                 </label>
               </div>
@@ -473,7 +489,7 @@
   <dialog id="permissions-dialog" class="permissions-dialog" aria-labelledby="permissions-title">
     <div class="permissions-content">
       <div class="permissions-hero" aria-hidden="true">✓</div>
-      <p class="eyebrow">Pierwsze uruchomienie</p>
+      <p class="eyebrow">Zgody aplikacji</p>
       <h2 id="permissions-title">Zezwól na potrzebne funkcje</h2>
       <p class="muted">Każdą zgodę zatwierdzasz osobno. Bez zgody na mikrofon i powiadomienia aplikacja nadal działa ręcznie.</p>
 
@@ -514,6 +530,10 @@
       </div>
 
       <input id="entry-id" type="hidden">
+      <div class="entry-quick-actions" aria-label="Szybkie uzupełnienie wpisu">
+        <button id="entry-suggestion-button" class="button button--secondary button--small" type="button">Wstaw proponowane miejsce</button>
+        <button id="entry-current-time-button" class="button button--secondary button--small" type="button">Godzina teraz</button>
+      </div>
       <div class="form-grid">
         <label>
           <span>Data</span>

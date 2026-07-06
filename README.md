@@ -1,14 +1,14 @@
 # Dzienniczek hormonu wzrostu
 
-Wersja: **1.9 - 2506260900**
+Wersja: **1.10 - 0607260700**
 
 Aplikacja do zapisywania podań hormonu wzrostu na telefonie i komputerze.
 
 ## Najważniejsze funkcje
 
 - dokładnie jeden wpis dziennie — podanie albo pominięcie dawki,
-- główna karta „Co teraz zrobić” z automatyczną propozycją najbliższego działania,
-- szybki zapis daty, godziny, dawki i miejsca wkłucia,
+- przejrzysty ekran główny z trzema najważniejszymi informacjami: status, miejsce, ampułka,
+- szybki zapis daty, aktualnej godziny, dawki i miejsca wkłucia,
 - obsługa głosowa po polsku,
 - polecenia głosowe można podawać etapami, np. najpierw „wczoraj”, potem „lewy brzuch”,
 - brak daty w poleceniu nie nadpisuje wcześniej wybranej daty,
@@ -19,7 +19,7 @@ Aplikacja do zapisywania podań hormonu wzrostu na telefonie i komputerze.
 - licznik ampułki liczony automatycznie po kolejnych podaniach, bez zużycia przy dawkach pominiętych,
 - automatyczne rozpoczęcie kolejnej ampułki przy następnym podaniu po zakończeniu poprzedniej,
 - numer aktualnej ampułki i data jej startu widoczne w aplikacji oraz w raportach PDF/Word/CSV,
-- ekran zgód przy pierwszym uruchomieniu,
+- ustawienia zgód dostępne bez blokowania pierwszego uruchomienia,
 - raport PDF przez systemowe okno drukowania,
 - prawidłowy dokument Microsoft Word `.docx`,
 - eksport CSV i pełnej kopii JSON,
@@ -143,3 +143,13 @@ Nie pytają o opis commita. Przed wysłaniem wykonują kontrolę projektu. Skryp
 - Kliknięcie pola „Miejsce” otwiera prosty wybór miejsca wkłucia zamiast pełnego formularza.
 - W trybie „Pominięto” ukrywane są pola dawki, strony i miejsca.
 - Historia na telefonie układa się jak lista kart, bez poziomego przewijania tabeli.
+
+
+## Zmiany w wersji 1.10 - 0607260700
+
+- Dodano wyraźny pasek najważniejszych informacji na ekranie głównym: status dzisiejszego wpisu, miejsce oraz ampułka.
+- Zmieniono nazwę głównego przycisku na „Wstaw propozycję”, żeby było jasne, że wpis nie jest jeszcze zapisany.
+- Nowe wpisy dla dzisiejszej daty domyślnie dostają aktualną godzinę, a nie stałe 20:00.
+- Ręczne dodawanie wpisu jest prostsze: formularz wstawia proponowane miejsce, ma przycisk „Godzina teraz” i krótki wybór miejsca.
+- Kalendarz otwiera dodawanie/edycję dla wybranego dnia, a nie zawsze dla dzisiaj.
+- Uporządkowano tekst zgód aplikacji i poprawiono zapasowy numer wersji.

@@ -106,11 +106,12 @@
       'current-date-label', 'today-entry-date', 'today-dose', 'today-time', 'today-status-heading', 'today-status-badge',
       'main-action-heading', 'main-action-text', 'recommended-save-button', 'recommended-manual-button',
       'ampoule-start-main-button', 'ampoule-alert', 'ampoule-alert-title', 'ampoule-alert-text',
+      'priority-status', 'priority-status-note', 'priority-place', 'priority-place-note', 'priority-ampoule', 'priority-ampoule-note',
       'voice-button', 'voice-help', 'voice-result', 'voice-result-text', 'selected-place', 'save-button', 'save-help',
-      'skip-button', 'last-place', 'suggested-place', 'ampoule-status', 'use-suggestion-button', 'mini-calendar', 'recent-list',
+      'skip-button', 'last-place', 'mini-calendar', 'recent-list',
       'date-chip', 'dose-chip', 'time-chip', 'place-field', 'entry-dialog', 'entry-form',
       'entry-dialog-title', 'entry-id', 'entry-date', 'entry-time', 'entry-dose', 'entry-unit', 'entry-side',
-      'entry-site', 'entry-status', 'entry-note', 'delete-entry-button', 'dialog-close-button',
+      'entry-site', 'entry-status', 'entry-note', 'entry-suggestion-button', 'entry-current-time-button', 'delete-entry-button', 'dialog-close-button',
       'dialog-cancel-button', 'toast-region', 'live-region', 'calendar-prev', 'calendar-next',
       'calendar-month-label', 'calendar-grid', 'selected-day-label', 'selected-day-entries',
       'add-for-selected-day', 'history-search', 'status-filter', 'site-filter', 'history-table-body',
@@ -139,7 +140,10 @@
     });
 
     document.querySelectorAll('[data-open-entry]').forEach((button) => {
-      button.addEventListener('click', () => openEntryForDate(localDateISO()));
+      button.addEventListener('click', () => {
+        const mode = button.dataset.openEntry || 'today';
+        openEntryForDate(mode === 'selected' ? selectedCalendarDate : localDateISO());
+      });
     });
 
     el['date-chip'].addEventListener('click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-date'));
@@ -158,9 +162,10 @@
     el['voice-button'].addEventListener('click', toggleVoiceRecognition);
     el['save-button'].addEventListener('click', saveQuickDraft);
     el['skip-button'].addEventListener('click', prepareSkippedDraft);
-    el['use-suggestion-button'].addEventListener('click', useSuggestedPlace);
 
     el['entry-form'].addEventListener('submit', handleEntrySubmit);
+    el['entry-suggestion-button'].addEventListener('click', applySuggestedPlaceToEntryForm);
+    el['entry-current-time-button'].addEventListener('click', setEntryFormTimeNow);
     el['dialog-close-button'].addEventListener('click', closeEntryDialog);
     el['dialog-cancel-button'].addEventListener('click', closeEntryDialog);
     el['delete-entry-button'].addEventListener('click', deleteEntryFromDialog);
@@ -537,8 +542,6 @@
       : 'Brak wcześniejszych wpisów';
 
     const suggestion = getSuggestedPlace(new Date());
-    el['suggested-place'].textContent = capitalize(formatPlace(suggestion.side, suggestion.site));
-
     const ampouleInfo = getAmpouleInfo();
     renderMainRecommendation({ todayEntry, ready, suggestion, ampouleInfo, editingExisting });
   }
@@ -564,7 +567,7 @@
     } else {
       el['main-action-heading'].textContent = `Proponowane miejsce: ${suggestedPlace}`;
       el['main-action-text'].textContent = `Dawka: ${doseText}. Godzina: ${quickDraft.time}. Przed zapisem możesz zmienić dawkę, godzinę albo miejsce.`;
-      el['recommended-save-button'].textContent = 'Użyj propozycji';
+      el['recommended-save-button'].textContent = 'Wstaw propozycję';
     }
 
     if (!ampouleInfo.configured && ampouleInfo.reason === 'start') {
@@ -580,10 +583,31 @@
     }
 
     const ampouleMessage = ampouleSummary(ampouleInfo);
-    el['ampoule-status'].textContent = ampouleMessage.short;
     el['ampoule-alert-title'].textContent = ampouleMessage.title;
     el['ampoule-alert-text'].textContent = ampouleMessage.text;
     el['ampoule-alert'].className = `ampoule-alert ampoule-alert--${ampouleMessage.level}`;
+    renderPriorityCards({ todayEntry, ready, suggestion, ampouleMessage });
+  }
+
+  function renderPriorityCards({ todayEntry, ready, suggestion, ampouleMessage }) {
+    if (todayEntry?.status === 'given') {
+      el['priority-status'].textContent = 'Podano';
+      el['priority-status-note'].textContent = `Zapisano o ${todayEntry.time}`;
+      el['priority-place'].textContent = capitalize(formatPlace(todayEntry.side, todayEntry.site));
+      el['priority-place-note'].textContent = 'Miejsce zapisane w dzisiejszym wpisie';
+    } else if (todayEntry?.status === 'skipped') {
+      el['priority-status'].textContent = 'Pominięto';
+      el['priority-status-note'].textContent = `Godzina: ${todayEntry.time}`;
+      el['priority-place'].textContent = 'Bez miejsca';
+      el['priority-place-note'].textContent = 'Dawka oznaczona jako pominięta';
+    } else {
+      el['priority-status'].textContent = ready ? 'Gotowe do zapisu' : 'Brak wpisu';
+      el['priority-status-note'].textContent = ready ? 'Naciśnij „Zapisz podanie”' : 'Uzupełnij albo wstaw propozycję';
+      el['priority-place'].textContent = capitalize(formatPlace(suggestion.side, suggestion.site));
+      el['priority-place-note'].textContent = 'Proponowane następne miejsce';
+    }
+    el['priority-ampoule'].textContent = ampouleMessage.short;
+    el['priority-ampoule-note'].textContent = ampouleMessage.text;
   }
 
   function quickDraftSaveHelpMessage(ready) {
@@ -791,15 +815,18 @@
   }
 
   function renderPlacePickerOptions() {
-    el['place-picker-options'].innerHTML = ROTATION.map(([side, site]) => {
-      const active = quickDraft.side === side && quickDraft.site === site;
-      return `
-        <button class="place-option${active ? ' is-active' : ''}" type="button" data-side="${side}" data-site="${site}" aria-pressed="${active ? 'true' : 'false'}">
-          <span>${escapeHtml(capitalize(side))}</span>
-          <strong>${escapeHtml(capitalize(SITE_LABELS[site] || site))}</strong>
-        </button>
-      `;
-    }).join('');
+    const sites = ['brzuch', 'udo', 'ramię', 'pośladek', 'łopatka'];
+    el['place-picker-options'].innerHTML = sites.map((site) => `
+      <div class="place-option-row">
+        <strong>${escapeHtml(capitalize(SITE_LABELS[site] || site))}</strong>
+        <div>
+          ${['lewa', 'prawa'].map((side) => {
+            const active = quickDraft.side === side && quickDraft.site === site;
+            return `<button class="place-option${active ? ' is-active' : ''}" type="button" data-side="${side}" data-site="${site}" aria-pressed="${active ? 'true' : 'false'}">${escapeHtml(capitalize(side))}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
   }
 
   function handlePlacePickerSelection(event) {
@@ -843,7 +870,15 @@
     const entry = entryId ? data.entries.find((item) => item.id === entryId) : null;
     const source = entry
       ? { ...entry, ...(draftOverride || {}) }
-      : { ...createDefaultDraft({ time: data.settings.defaultTime }), ...(draftOverride || {}) };
+      : { ...createDefaultDraft(), ...(draftOverride || {}) };
+    if (!entry && source.status !== 'skipped' && (!source.side || !source.site)) {
+      const suggestion = getSuggestedPlace(dateTimeFromEntry(source) || new Date());
+      source.side = suggestion.side;
+      source.site = suggestion.site;
+    }
+    if (!entry && source.date === localDateISO() && (!draftOverride || !draftOverride.time)) {
+      source.time = localTime();
+    }
     el['entry-dialog-title'].textContent = entry ? 'Edytuj wpis' : 'Dodaj wpis';
     el['entry-id'].value = source.id || '';
     el['entry-date'].value = source.date || localDateISO();
@@ -873,6 +908,26 @@
       field.disabled = !given;
       field.closest('.form-field--given-only')?.classList.toggle('is-hidden', !given);
     });
+  }
+
+  function applySuggestedPlaceToEntryForm() {
+    const source = {
+      date: el['entry-date'].value || localDateISO(),
+      time: el['entry-time'].value || localTime()
+    };
+    const suggestion = getSuggestedPlace(dateTimeFromEntry(source) || new Date());
+    el['entry-status'].value = 'given';
+    el['entry-side'].value = suggestion.side;
+    el['entry-site'].value = suggestion.site;
+    if (!el['entry-dose'].value) el['entry-dose'].value = data.settings.defaultDose;
+    if (!el['entry-unit'].value) el['entry-unit'].value = data.settings.unit;
+    updateEntryRequirements();
+    showToast(`Wstawiono: ${formatPlace(suggestion.side, suggestion.site)}.`, 'success');
+  }
+
+  function setEntryFormTimeNow() {
+    el['entry-time'].value = localTime();
+    showToast('Ustawiono aktualną godzinę.', 'success');
   }
 
   function handleEntrySubmit(event) {
@@ -930,7 +985,7 @@
     const suggestion = getSuggestedPlace(new Date());
     quickDraft = createDefaultDraft({
       date: today,
-      time: data.settings.defaultTime,
+      time: localTime(),
       side: suggestion.side,
       site: suggestion.site,
       status: 'given'
@@ -1018,20 +1073,6 @@
     showToast(existing
       ? 'Przygotowano zmianę dzisiejszego wpisu na „Pominięto”. Naciśnij „Zapisz zmiany”.'
       : 'Przygotowano wpis „Pominięto”. Naciśnij „Zapisz”, aby potwierdzić.');
-  }
-
-  function useSuggestedPlace() {
-    const reference = dateTimeFromEntry(quickDraft) || new Date();
-    const suggestion = getSuggestedPlace(reference);
-    quickDraft.side = suggestion.side;
-    quickDraft.site = suggestion.site;
-    quickDraft.status = 'given';
-    if (!quickDraft.unit) quickDraft.unit = data.settings.unit;
-    if (!quickDraft.dose) quickDraft.dose = data.settings.defaultDose;
-    quickDraftTouched = true;
-    lastRecognizedText = formatPlace(suggestion.side, suggestion.site);
-    renderToday();
-    el['save-button'].focus();
   }
 
   function getAmpouleInfo() {
@@ -2335,7 +2376,7 @@
       const version = await response.json();
       el['version-label'].textContent = `Wersja ${version.version}`;
     } catch (error) {
-      el['version-label'].textContent = 'Wersja 1.2';
+      el['version-label'].textContent = 'Wersja 1.10 - 0607260700';
     }
   }
 

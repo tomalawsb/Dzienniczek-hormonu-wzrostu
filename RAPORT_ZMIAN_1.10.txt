@@ -1,0 +1,25 @@
+RAPORT ZMIAN 1.10 - 0607260700
+
+1. Ekran główny
+- Dodano widoczny pasek trzech najważniejszych informacji: status, miejsce, ampułka.
+- Zmieniono opis głównej karty na „Najważniejsze dzisiaj”.
+- Przycisk „Użyj propozycji” zastąpiono nazwą „Wstaw propozycję”.
+
+2. Godzina wpisu
+- Poprawiono powód powtarzającej się godziny 20:00 w raportach.
+- Nowy wpis dzisiejszy domyślnie dostaje aktualną godzinę urządzenia.
+- Godzina z ustawień została opisana jako zapasowa/propozycji, nie jako sztywna godzina zapisu.
+
+3. Dodawanie ręczne
+- Formularz nowego wpisu automatycznie wstawia proponowane miejsce, jeśli nie ma jeszcze wybranego miejsca.
+- Dodano szybkie przyciski: „Wstaw proponowane miejsce” i „Godzina teraz”.
+- Uproszczono wybór miejsca wkłucia do krótszych wierszy: miejsce + lewa/prawa strona.
+
+4. Kalendarz
+- Przycisk w kalendarzu dodaje albo edytuje wpis dla wybranego dnia.
+- Usunięto niejasność, w której przycisk z kalendarza mógł otwierać dzisiejszą datę.
+
+5. Porządki UX
+- Usunięto martwy ukryty przycisk starej propozycji.
+- Zmieniono tekst „Pierwsze uruchomienie” w oknie zgód na „Zgody aplikacji”.
+- Poprawiono fallback wersji aplikacji.
