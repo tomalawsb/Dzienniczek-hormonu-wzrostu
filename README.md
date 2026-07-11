@@ -1,6 +1,6 @@
 # Dzienniczek hormonu wzrostu
 
-Wersja: **2.0 - 1107260833**
+Wersja: **2.1 - 1107260923**
 
 Aplikacja do zapisywania podań hormonu wzrostu na telefonie i komputerze.
 
@@ -21,7 +21,8 @@ Aplikacja do zapisywania podań hormonu wzrostu na telefonie i komputerze.
 - automatyczne rozpoczęcie kolejnej ampułki przy następnym podaniu, gdy nie ma odłożonej ampułki,
 - numer aktualnej ampułki i data jej startu widoczne w aplikacji oraz w raportach PDF/Word/CSV,
 - ekran zgód przy pierwszym uruchomieniu,
-- raport PDF przez systemowe okno drukowania,
+- podgląd raportu w tabeli z osobnym drukowaniem,
+- bezpośredni eksport raportu do PDF bez otwierania okna drukowania,
 - prawidłowy dokument Microsoft Word `.docx`,
 - eksport CSV i pełnej kopii JSON,
 - import JSON z walidacją i blokowaniem zduplikowanych dni,
@@ -155,3 +156,16 @@ Nie pytają o opis commita. Przed wysłaniem wykonują kontrolę projektu. Skryp
 - Dotychczasowe dane z wersji 1.9 są automatycznie przenoszone do nowego mechanizmu.
 - Numer wersji jest wyświetlany bezpośrednio przy nazwie „Dzienniczek”.
 - Dodano opcjonalny, ustawiany przez użytkownika limit dni od otwarcia ampułki.
+
+
+## Zmiany w wersji 2.1 - 1107260923
+
+- Zablokowano przycisk „Rozpocznij ampułkę dzisiaj”, gdy istnieje już aktywna ampułka.
+- Pola daty i numeru pokazują dane faktycznie aktywnej ampułki.
+- Usunięto osobną sekcję opisującą skróty klawiaturowe; opisy skrótów przeniesiono do podpowiedzi przycisków.
+- Zastąpiono osobne przyciski eksportu trzema dużymi przyciskami: „Podgląd / Drukuj”, „Eksportuj raport” i „Kopia zapasowa”.
+- Dodano podgląd raportu w tabeli z osobnym przyciskiem „Drukuj”.
+- Dodano panel eksportu z kafelkami PDF, Word (.docx) i CSV.
+- Eksport PDF zapisuje plik bez uruchamiania okna drukowania.
+- Oddzielono eksport raportów od zapisu i przywracania kopii JSON.
+- Zachowano jasny motyw, dotychczasową strukturę danych i zawartość raportów.

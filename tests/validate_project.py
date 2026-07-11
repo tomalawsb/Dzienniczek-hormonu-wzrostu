@@ -77,10 +77,21 @@ required_logic = [
     "resumeAmpoule",
     "activeAmpouleId",
     "ampoule-max-open-days",
+    "report-preview-button",
+    "export-report-dialog",
+    "backup-dialog",
+    "createReportPdfBlob",
+    "buildPdfFromJpegPages",
 ]
 for token in required_logic:
     if token not in app:
         errors.append(f"Brak wymaganej logiki w app.js: {token}")
+
+
+if "<h2>Skróty klawiaturowe</h2>" in index:
+    errors.append("Sekcja Więcej nadal zawiera osobną kartę skrótów klawiaturowych.")
+if "window.setTimeout(() => reportWindow.print()" in app:
+    errors.append("Eksport PDF nadal uruchamia systemowe okno drukowania.")
 
 if version_text:
     cache_version = version_text.split(" - ", 1)[0]

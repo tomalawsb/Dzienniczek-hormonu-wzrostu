@@ -1,0 +1,13 @@
+DZIENNICZEK HORMONU WZROSTU
+Wersja: 2.0 - 1107260833
+
+WPROWADZONE ZMIANY:
+1. Dodano obsługę wielu rozpoczętych ampułek.
+2. Aktywną ampułkę można odłożyć z zachowaniem pozostałej ilości.
+3. Dodano rozpoczęcie nowej ampułki bez kończenia poprzedniej.
+4. Dodano listę odłożonych ampułek i przycisk „Wznów”.
+5. Wpisy podań są przypisywane do konkretnej ampułki.
+6. Po zużyciu nowej ampułki aplikacja wymaga wyboru odłożonej, zamiast tworzyć kolejną automatycznie.
+7. Dodano migrację danych ze starego licznika ampułek.
+8. Wersja jest widoczna przy nazwie aplikacji: „Dzienniczek v2.0”.
+9. Dodano opcjonalny limit dni od otwarcia i ostrzeżenie po jego przekroczeniu.

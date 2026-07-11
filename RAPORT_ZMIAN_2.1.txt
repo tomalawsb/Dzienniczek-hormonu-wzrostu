@@ -1,0 +1,14 @@
+DZIENNICZEK HORMONU WZROSTU
+Wersja: 2.1 - 1107260923
+
+ZAKRES ZMIAN
+1. Przycisk „Rozpocznij ampułkę dzisiaj” jest wyłączony, gdy istnieje aktywna ampułka.
+2. Formularz ampułki pokazuje numer, datę i pojemność aktywnej ampułki.
+3. Usunięto kartę z opisem skrótów klawiaturowych; podpowiedzi pozostają w tooltipach.
+4. Sekcję „Kopia danych” przebudowano na trzy duże akcje: podgląd/drukowanie, eksport raportu i kopia zapasowa.
+5. Podgląd raportu otwiera się w oknie aplikacji i ma osobny przycisk „Drukuj”.
+6. Eksport raportu ma osobny panel z formatami PDF, Word (.docx) i CSV.
+7. PDF jest pobierany bez otwierania okna drukowania.
+8. Kopia JSON i przywracanie JSON znajdują się w oddzielnym panelu kopii zapasowej.
+9. Przycisk usunięcia wszystkich wpisów pozostaje oddzielony i oznaczony kolorem czerwonym.
+10. Nie zmieniono struktury danych ani kolumn raportu.

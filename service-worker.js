@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gh-dzienniczek-v2.0';
+const CACHE_NAME = 'gh-dzienniczek-v2.1';
 const STATE_CACHE = 'gh-dzienniczek-reminder-state-v1';
 const STATE_URL = new URL('./__reminder_state__', self.registration.scope).href;
 

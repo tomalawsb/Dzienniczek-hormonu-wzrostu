@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#19b8a6">
   <meta name="description" content="Prywatny dzienniczek podań hormonu wzrostu z obsługą głosową, klawiaturą, kalendarzem i historią.">
-  <title>Dzienniczek v2.0</title>
+  <title>Dzienniczek v2.1</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -19,28 +19,28 @@
       <div class="brand brand--desktop">
         <img src="./icon-192.png" alt="" width="46" height="46">
         <div>
-          <strong>Dzienniczek <span class="brand-version">v2.0</span></strong>
+          <strong>Dzienniczek <span class="brand-version">v2.1</span></strong>
           <span>hormonu wzrostu</span>
         </div>
       </div>
 
       <nav class="desktop-nav" aria-label="Sekcje aplikacji">
-        <button class="nav-button is-active" type="button" data-view="today" aria-current="page">
+        <button class="nav-button is-active" type="button" data-view="today" aria-current="page" title="Dzisiaj (Alt+1)">
           <span class="nav-icon" aria-hidden="true">⌂</span>
           <span>Dzisiaj</span>
           <kbd>Alt+1</kbd>
         </button>
-        <button class="nav-button" type="button" data-view="calendar">
+        <button class="nav-button" type="button" data-view="calendar" title="Kalendarz (Alt+2)">
           <span class="nav-icon" aria-hidden="true">▦</span>
           <span>Kalendarz</span>
           <kbd>Alt+2</kbd>
         </button>
-        <button class="nav-button" type="button" data-view="history">
+        <button class="nav-button" type="button" data-view="history" title="Historia (Alt+3)">
           <span class="nav-icon" aria-hidden="true">↺</span>
           <span>Historia</span>
           <kbd>Alt+3</kbd>
         </button>
-        <button class="nav-button" type="button" data-view="more">
+        <button class="nav-button" type="button" data-view="more" title="Więcej (Alt+4)">
           <span class="nav-icon" aria-hidden="true">•••</span>
           <span>Więcej</span>
           <kbd>Alt+4</kbd>
@@ -58,7 +58,7 @@
         <div class="brand brand--mobile">
           <img src="./icon-192.png" alt="" width="42" height="42">
           <div>
-            <strong>Dzienniczek <span class="brand-version">v2.0</span></strong>
+            <strong>Dzienniczek <span class="brand-version">v2.1</span></strong>
             <span>hormonu wzrostu</span>
           </div>
         </div>
@@ -120,7 +120,7 @@
               </div>
 
               <div class="voice-zone">
-                <button id="voice-button" class="voice-button" type="button" aria-pressed="false" aria-describedby="voice-help">
+                <button id="voice-button" class="voice-button" type="button" aria-pressed="false" aria-describedby="voice-help" title="Uruchom obsługę głosową (Alt+M)">
                   <span class="voice-rings" aria-hidden="true"></span>
                   <span class="voice-mic" aria-hidden="true">●</span>
                   <span class="voice-button-label">Powiedz miejsce</span>
@@ -141,7 +141,7 @@
               </button>
 
               <div class="primary-actions">
-                <button id="save-button" class="button button--primary" type="button" disabled>
+                <button id="save-button" class="button button--primary" type="button" disabled title="Zapisz przygotowany wpis (Ctrl+Enter)">
                   <span aria-hidden="true">✓</span> Zapisz podanie
                 </button>
               </div>
@@ -415,32 +415,32 @@
               <button id="save-voice-settings-button" class="button button--primary button--small" type="button">Zapisz obsługę głosową</button>
             </article>
 
-            <article class="card settings-card">
+            <article id="data-backup-section" class="card settings-card data-card">
               <h2>Kopia danych</h2>
-              <p class="muted">Wpisy są przechowywane lokalnie w tej przeglądarce. Telefon i komputer mają osobne dane, dopóki nie przeniesiesz kopii.</p>
-              <div class="button-stack">
-                <button id="export-pdf-button" class="button button--secondary button--small" type="button">Drukuj / zapisz raport PDF</button>
-                <button id="export-word-button" class="button button--secondary button--small" type="button">Eksportuj do Word (.docx)</button>
-                <button id="export-json-button" class="button button--secondary button--small" type="button">Eksportuj kopię JSON</button>
-                <button id="export-csv-button" class="button button--secondary button--small" type="button">Eksportuj historię CSV</button>
-                <button id="import-button" class="button button--secondary button--small" type="button">Importuj kopię JSON</button>
-                <input id="import-file" class="sr-only" type="file" accept="application/json,.json">
-                <button id="clear-data-button" class="button button--danger button--small" type="button">Usuń wszystkie wpisy</button>
-              </div>
-            </article>
+              <p class="muted">Dane są przechowywane lokalnie w tej przeglądarce. Możesz wydrukować raport, wyeksportować go do pliku lub utworzyć kopię zapasową danych.</p>
 
-            <article class="card settings-card">
-              <h2>Skróty klawiaturowe</h2>
-              <dl class="shortcut-list">
-                <div><dt><kbd>Alt</kbd> + <kbd>1–4</kbd></dt><dd>Zmiana zakładki</dd></div>
-                <div><dt><kbd>Alt</kbd> + <kbd>M</kbd></dt><dd>Uruchomienie mikrofonu</dd></div>
-                <div><dt><kbd>Alt</kbd> + <kbd>N</kbd></dt><dd>Dodanie lub edycja dzisiejszego wpisu</dd></div>
-                <div><dt><kbd>Alt</kbd> + <kbd>P</kbd></dt><dd>Raport PDF</dd></div>
-                <div><dt><kbd>Alt</kbd> + <kbd>W</kbd></dt><dd>Raport Word</dd></div>
-                <div><dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>Zapisanie przygotowanego wpisu</dd></div>
-                <div><dt><kbd>Esc</kbd></dt><dd>Zamknięcie okna lub anulowanie nagrywania</dd></div>
-              </dl>
-              <p class="muted">Przyciski, formularze i kalendarz można także obsługiwać klawiszami Tab, Shift+Tab, Enter oraz Spacja.</p>
+              <div class="data-main-actions" aria-label="Raporty i kopia danych">
+                <button id="report-preview-button" class="data-main-button data-main-button--report" type="button" title="Podgląd i drukowanie raportu (Alt+P)">
+                  <span class="data-main-button__icon" aria-hidden="true">▤</span>
+                  <span><strong>Podgląd / Drukuj</strong><small>Zobacz tabelę przed wydrukiem</small></span>
+                  <span class="data-main-button__arrow" aria-hidden="true">›</span>
+                </button>
+                <button id="export-report-button" class="data-main-button data-main-button--report" type="button" title="Eksport raportu do PDF, Word lub CSV (Alt+W: Word)">
+                  <span class="data-main-button__icon" aria-hidden="true">⇩</span>
+                  <span><strong>Eksportuj raport</strong><small>PDF, Word (.docx) lub CSV</small></span>
+                  <span class="data-main-button__arrow" aria-hidden="true">›</span>
+                </button>
+                <button id="backup-panel-button" class="data-main-button data-main-button--backup" type="button" title="Zapisz lub przywróć kopię danych JSON">
+                  <span class="data-main-button__icon" aria-hidden="true">⟳</span>
+                  <span><strong>Kopia zapasowa</strong><small>Zapisz lub przywróć plik JSON</small></span>
+                  <span class="data-main-button__arrow" aria-hidden="true">›</span>
+                </button>
+              </div>
+
+              <div class="danger-data-zone">
+                <button id="clear-data-button" class="button button--danger" type="button">Usuń wszystkie wpisy</button>
+              </div>
+              <input id="import-file" class="sr-only" type="file" accept="application/json,.json">
             </article>
 
             <article class="card settings-card">
@@ -463,16 +463,16 @@
       </main>
 
       <nav class="mobile-nav" aria-label="Nawigacja dolna">
-        <button class="mobile-nav-button is-active" type="button" data-view="today" aria-current="page">
+        <button class="mobile-nav-button is-active" type="button" data-view="today" aria-current="page" title="Dzisiaj (Alt+1)">
           <span aria-hidden="true">⌂</span><span>Dzisiaj</span>
         </button>
-        <button class="mobile-nav-button" type="button" data-view="calendar">
+        <button class="mobile-nav-button" type="button" data-view="calendar" title="Kalendarz (Alt+2)">
           <span aria-hidden="true">▦</span><span>Kalendarz</span>
         </button>
-        <button class="mobile-nav-button" type="button" data-view="history">
+        <button class="mobile-nav-button" type="button" data-view="history" title="Historia (Alt+3)">
           <span aria-hidden="true">↺</span><span>Historia</span>
         </button>
-        <button class="mobile-nav-button" type="button" data-view="more">
+        <button class="mobile-nav-button" type="button" data-view="more" title="Więcej (Alt+4)">
           <span aria-hidden="true">•••</span><span>Więcej</span>
         </button>
       </nav>
@@ -599,6 +599,79 @@
       <div id="place-picker-options" class="place-picker-options"></div>
       <div class="dialog-actions">
         <button id="place-picker-edit-button" class="button button--secondary button--small" type="button">Edytuj szczegóły</button>
+      </div>
+    </div>
+  </dialog>
+
+
+  <dialog id="report-preview-dialog" class="data-dialog report-preview-dialog" aria-labelledby="report-preview-title">
+    <div class="data-dialog__content data-dialog__content--preview">
+      <div class="dialog-header dialog-header--compact data-dialog__header">
+        <div>
+          <p class="eyebrow">Raport</p>
+          <h2 id="report-preview-title">Podgląd / Drukuj</h2>
+          <p class="muted">Podgląd przedstawia układ tabeli używany podczas drukowania.</p>
+        </div>
+        <button id="report-preview-close-button" class="icon-button" type="button" aria-label="Zamknij podgląd">×</button>
+      </div>
+      <div class="report-preview-actions">
+        <button id="report-print-button" class="button button--primary" type="button">Drukuj</button>
+      </div>
+      <div class="report-preview-scroll">
+        <iframe id="report-preview-frame" class="report-preview-frame" title="Podgląd raportu do wydruku"></iframe>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="export-report-dialog" class="data-dialog data-sheet-dialog" aria-labelledby="export-report-title">
+    <div class="data-dialog__content">
+      <div class="dialog-header dialog-header--compact data-dialog__header">
+        <div>
+          <p class="eyebrow">Eksport raportu</p>
+          <h2 id="export-report-title">Wybierz format</h2>
+          <p class="muted">Kliknięcie kafelka od razu zapisze raport w wybranym formacie.</p>
+        </div>
+        <button id="export-report-close-button" class="icon-button" type="button" aria-label="Zamknij eksport raportu">×</button>
+      </div>
+      <div class="format-tile-grid">
+        <button id="export-pdf-button" class="format-tile" type="button" title="Eksportuj raport do pliku PDF">
+          <span class="format-icon format-icon--pdf" aria-hidden="true">PDF</span>
+          <strong>PDF</strong>
+          <small>Plik gotowy do zapisania</small>
+        </button>
+        <button id="export-word-button" class="format-tile" type="button" title="Eksportuj raport do Word (.docx) (Alt+W)">
+          <span class="format-icon format-icon--word" aria-hidden="true">W</span>
+          <strong>Word (.docx)</strong>
+          <small>Edytowalny dokument</small>
+        </button>
+        <button id="export-csv-button" class="format-tile" type="button" title="Eksportuj historię do CSV">
+          <span class="format-icon format-icon--csv" aria-hidden="true">CSV</span>
+          <strong>CSV</strong>
+          <small>Tabela do arkusza</small>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="backup-dialog" class="data-dialog data-sheet-dialog" aria-labelledby="backup-dialog-title">
+    <div class="data-dialog__content">
+      <div class="dialog-header dialog-header--compact data-dialog__header">
+        <div>
+          <p class="eyebrow">Kopia zapasowa</p>
+          <h2 id="backup-dialog-title">Dane aplikacji</h2>
+          <p class="muted">Kopia JSON zawiera ustawienia, wpisy i informacje o ampułkach.</p>
+        </div>
+        <button id="backup-close-button" class="icon-button" type="button" aria-label="Zamknij kopię zapasową">×</button>
+      </div>
+      <div class="backup-option-grid">
+        <button id="export-json-button" class="backup-option" type="button">
+          <span class="backup-option__icon" aria-hidden="true">⇩</span>
+          <span><strong>Zapisz kopię JSON</strong><small>Pobierz pełną kopię danych</small></span>
+        </button>
+        <button id="import-button" class="backup-option" type="button">
+          <span class="backup-option__icon" aria-hidden="true">⇧</span>
+          <span><strong>Przywróć kopię JSON</strong><small>Wybierz wcześniej zapisany plik</small></span>
+        </button>
       </div>
     </div>
   </dialog>

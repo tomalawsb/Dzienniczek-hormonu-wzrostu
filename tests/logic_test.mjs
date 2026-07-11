@@ -16,6 +16,7 @@ const hook = `
     getDraft: () => ({ ...quickDraft }),
     createDefaultDraft,
     createDocxBlob,
+    buildPdfFromJpegPages,
     getAmpouleInfo,
     buildAmpouleTimeline,
     buildReportBody,
@@ -161,6 +162,9 @@ try {
   t.setEntries([entry('entry-docx', '2026-06-15T21:00:00.000Z')]);
   const docx = new Uint8Array(await t.createDocxBlob().arrayBuffer());
   assert(docx[0] === 0x50 && docx[1] === 0x4b, 'Eksport DOCX nie tworzy prawidłowego kontenera ZIP.');
+
+  const pdf = new Uint8Array(await t.buildPdfFromJpegPages([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], 1, 1).arrayBuffer());
+  assert(new TextDecoder().decode(pdf.slice(0, 8)).startsWith('%PDF-1.4'), 'Bezpośredni eksport PDF nie tworzy dokumentu PDF.');
 
   console.log('Testy logiki: OK');
 } finally {

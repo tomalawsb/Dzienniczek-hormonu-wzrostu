@@ -82,6 +82,7 @@
   let midnightTimer = null;
   let reminderTimer = null;
   let serviceWorkerRegistration = null;
+  let dataDialogReturnTarget = null;
 
   const el = {};
 
@@ -123,8 +124,11 @@
       'ampoule-management-summary', 'ampoule-list', 'voice-feedback-toggle',
       'voice-confirm-toggle', 'save-voice-settings-button', 'save-settings-button', 'reminder-enabled-toggle', 'reminder-time',
       'save-reminder-button', 'notification-permission-status', 'request-notification-button',
-      'test-notification-button', 'export-pdf-button', 'export-word-button', 'export-json-button',
-      'export-csv-button', 'import-button', 'import-file', 'clear-data-button', 'header-install-button',
+      'test-notification-button', 'report-preview-button', 'export-report-button', 'backup-panel-button',
+      'report-preview-dialog', 'report-preview-close-button', 'report-preview-frame', 'report-print-button',
+      'export-report-dialog', 'export-report-close-button', 'backup-dialog', 'backup-close-button',
+      'export-pdf-button', 'export-word-button', 'export-json-button', 'export-csv-button', 'import-button',
+      'import-file', 'clear-data-button', 'data-backup-section', 'header-install-button',
       'desktop-install-button', 'settings-install-button', 'version-label', 'permissions-dialog',
       'permission-microphone-button', 'permission-notification-button', 'permission-storage-button',
       'permission-microphone-status', 'permission-notification-status', 'permission-storage-status',
@@ -194,13 +198,39 @@
     el['save-reminder-button'].addEventListener('click', saveReminderSettings);
     el['request-notification-button'].addEventListener('click', requestNotificationPermission);
     el['test-notification-button'].addEventListener('click', testReminderNotification);
-    el['export-pdf-button'].addEventListener('click', exportPdf);
-    el['export-word-button'].addEventListener('click', exportWord);
-    el['export-json-button'].addEventListener('click', exportJson);
-    el['export-csv-button'].addEventListener('click', exportCsv);
+    el['report-preview-button'].addEventListener('click', openReportPreview);
+    el['export-report-button'].addEventListener('click', openExportReportPanel);
+    el['backup-panel-button'].addEventListener('click', openBackupPanel);
+    el['report-preview-close-button'].addEventListener('click', () => closeDataDialog(el['report-preview-dialog']));
+    el['export-report-close-button'].addEventListener('click', () => closeDataDialog(el['export-report-dialog']));
+    el['backup-close-button'].addEventListener('click', () => closeDataDialog(el['backup-dialog']));
+    el['report-print-button'].addEventListener('click', printReportPreview);
+    el['export-pdf-button'].addEventListener('click', async () => {
+      await exportPdf();
+      closeDataDialog(el['export-report-dialog']);
+    });
+    el['export-word-button'].addEventListener('click', () => {
+      exportWord();
+      closeDataDialog(el['export-report-dialog']);
+    });
+    el['export-json-button'].addEventListener('click', () => {
+      exportJson();
+      closeDataDialog(el['backup-dialog']);
+    });
+    el['export-csv-button'].addEventListener('click', () => {
+      exportCsv();
+      closeDataDialog(el['export-report-dialog']);
+    });
     el['import-button'].addEventListener('click', () => el['import-file'].click());
     el['import-file'].addEventListener('change', importJson);
     el['clear-data-button'].addEventListener('click', clearAllEntries);
+
+    [el['report-preview-dialog'], el['export-report-dialog'], el['backup-dialog']].forEach((dialog) => {
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) closeDataDialog(dialog);
+      });
+      dialog.addEventListener('close', returnToDataSection);
+    });
 
     el['permission-microphone-button'].addEventListener('click', requestMicrophonePermission);
     el['permission-notification-button'].addEventListener('click', requestNotificationPermission);
@@ -835,12 +865,13 @@
   }
 
   function renderSettings() {
+    const activeAmpoule = getActiveAmpoule();
     el['settings-dose'].value = data.settings.defaultDose;
     el['settings-unit'].value = data.settings.unit;
     el['settings-time'].value = data.settings.defaultTime;
-    el['ampoule-start-date'].value = data.settings.ampouleStartDate || '';
-    el['ampoule-start-number'].value = data.settings.ampouleStartNumber || 1;
-    el['ampoule-volume'].value = data.settings.ampouleVolumeMl || DEFAULT_AMPOULE_VOLUME_ML;
+    el['ampoule-start-date'].value = activeAmpoule?.startDate || data.settings.ampouleStartDate || '';
+    el['ampoule-start-number'].value = activeAmpoule?.number || data.settings.ampouleStartNumber || 1;
+    el['ampoule-volume'].value = activeAmpoule?.volumeMl || data.settings.ampouleVolumeMl || DEFAULT_AMPOULE_VOLUME_ML;
     el['ampoule-dose-ml'].value = data.settings.ampouleDoseMl || '';
     el['ampoule-max-open-days'].value = data.settings.ampouleMaxOpenDays || '';
     renderAmpouleManagement();
@@ -1080,11 +1111,16 @@
   }
 
   function setAmpouleStartToday() {
+    const active = getActiveAmpoule();
+    if (active) {
+      showToast(`Ampułka ${active.number} jest już aktywna. Aby rozpocząć kolejną, użyj przycisku „Odłóż aktywną i rozpocznij nową”.`, 'error', 7000);
+      return;
+    }
+
     const today = localDateISO();
     data.settings.ampouleStartDate = today;
     if (el['ampoule-start-date']) el['ampoule-start-date'].value = today;
 
-    const active = getActiveAmpoule();
     if (!active) {
       const doseMl = getConfiguredAmpouleDoseMl();
       const volumeMl = decimalToNumber(data.settings.ampouleVolumeMl);
@@ -1184,6 +1220,14 @@
   function renderAmpouleManagement() {
     const active = getActiveAmpoule();
     const paused = getOpenPausedAmpoules();
+    const startTodayButtons = [el['ampoule-start-today-button'], el['ampoule-start-main-button']].filter(Boolean);
+    startTodayButtons.forEach((button) => {
+      button.disabled = Boolean(active);
+      button.title = active
+        ? `Ampułka ${active.number} jest już aktywna. Użyj przycisku „Odłóż aktywną i rozpocznij nową”.`
+        : 'Rozpocznij pierwszą ampułkę z dzisiejszą datą';
+    });
+
     if (active) {
       const openWarning = isAmpouleOpenTooLong(active) ? ' Przekroczono ustawiony limit czasu od otwarcia.' : '';
       el['ampoule-management-summary'].textContent = `Aktywna: ampułka ${active.number}, pozostało około ${formatMl(getAmpouleRemainingMl(active.id))} ml.${openWarning}`;
@@ -1789,6 +1833,57 @@
     showToast(enabled ? `Przypomnienie ustawiono na ${time}.` : 'Przypomnienie zostało wyłączone.', 'success');
   }
 
+  function openDataDialog(dialog, trigger) {
+    if (!dialog) return;
+    dataDialogReturnTarget = trigger || document.activeElement;
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function closeDataDialog(dialog) {
+    if (dialog?.open) dialog.close();
+  }
+
+  function returnToDataSection() {
+    const section = el['data-backup-section'];
+    window.setTimeout(() => {
+      section?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (dataDialogReturnTarget instanceof HTMLElement) dataDialogReturnTarget.focus({ preventScroll: true });
+      dataDialogReturnTarget = null;
+    }, 40);
+  }
+
+  function openReportPreview() {
+    const frame = el['report-preview-frame'];
+    frame.srcdoc = reportDocumentHtml();
+    frame.onload = () => {
+      try {
+        const height = Math.max(720, frame.contentDocument?.documentElement?.scrollHeight || 720);
+        frame.style.height = `${height}px`;
+      } catch {}
+    };
+    openDataDialog(el['report-preview-dialog'], el['report-preview-button']);
+  }
+
+  function printReportPreview() {
+    const frameWindow = el['report-preview-frame']?.contentWindow;
+    if (!frameWindow) {
+      showToast('Nie udało się otworzyć podglądu raportu.', 'error');
+      return;
+    }
+    frameWindow.focus();
+    frameWindow.print();
+  }
+
+  function openExportReportPanel() {
+    openDataDialog(el['export-report-dialog'], el['export-report-button']);
+    window.setTimeout(() => el['export-pdf-button']?.focus(), 30);
+  }
+
+  function openBackupPanel() {
+    openDataDialog(el['backup-dialog'], el['backup-panel-button']);
+    window.setTimeout(() => el['export-json-button']?.focus(), 30);
+  }
+
   function getAmpouleRowsByEntryId() {
     const timeline = buildAmpouleTimeline({ includePlannedToday: false });
     const rowsById = new Map();
@@ -1883,12 +1978,15 @@
       <p class="footer">Aplikacja nie dobiera dawki i nie zastępuje zaleceń lekarza.</p>`;
   }
 
-  function reportDocumentHtml({ forWord = false } = {}) {
-    return `<!doctype html><html lang="pl"${forWord ? ' xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"' : ''}>
+  function reportDocumentHtml() {
+    return `<!doctype html><html lang="pl">
       <head><meta charset="utf-8"><title>Raport – Dzienniczek hormonu wzrostu</title>
       <style>
         @page { size: A4 landscape; margin: 14mm; }
-        body { font-family: Arial, sans-serif; color: #17324d; margin: 24px; }
+        * { box-sizing: border-box; }
+        html { background: #eef3f6; }
+        body { font-family: Arial, sans-serif; color: #17324d; margin: 0; padding: 24px; background: #eef3f6; }
+        .report-sheet { max-width: 1120px; margin: 0 auto; padding: 36px; background: #fff; box-shadow: 0 8px 30px rgba(23,50,77,.12); }
         h1 { margin: 0 0 4px; font-size: 24px; }
         .generated, .footer { color: #60768a; font-size: 12px; }
         .summary { display: flex; gap: 12px; margin: 18px 0; }
@@ -1899,23 +1997,273 @@
         th, td { border: 1px solid #cfdce5; padding: 7px; text-align: left; vertical-align: top; }
         th { background: #e9f7f4; }
         tr:nth-child(even) td { background: #f8fbfd; }
-        .print-button { margin-bottom: 16px; padding: 10px 14px; border: 0; border-radius: 9px; color: white; background: #0e927f; font-weight: bold; }
-        @media print { .print-button { display: none; } body { margin: 0; } }
-      </style></head><body>${forWord ? '' : '<button class="print-button" onclick="window.print()">Zapisz jako PDF / drukuj</button>'}${buildReportBody()}</body></html>`;
+        thead { display: table-header-group; }
+        tr { break-inside: avoid; page-break-inside: avoid; }
+        @media print {
+          html, body { background: #fff; }
+          body { padding: 0; }
+          .report-sheet { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+        }
+      </style></head><body><main class="report-sheet">${buildReportBody()}</main></body></html>`;
   }
 
-  function exportPdf() {
-    const reportWindow = window.open('', '_blank');
-    if (!reportWindow) {
-      showToast('Przeglądarka zablokowała okno raportu. Zezwól na wyskakujące okna.', 'error');
-      return;
+  async function exportPdf() {
+    try {
+      showToast('Tworzenie raportu PDF…');
+      const blob = await createReportPdfBlob();
+      downloadBlob(`dzienniczek-raport-${localDateISO()}.pdf`, blob);
+      showToast('Pobrano raport PDF.', 'success');
+    } catch (error) {
+      console.error('Nie udało się utworzyć PDF:', error);
+      showToast('Nie udało się utworzyć raportu PDF.', 'error');
     }
-    reportWindow.document.open();
-    reportWindow.document.write(reportDocumentHtml());
-    reportWindow.document.close();
-    reportWindow.focus();
-    window.setTimeout(() => reportWindow.print(), 450);
-    showToast('Otworzono raport. Wybierz „Zapisz jako PDF”.', 'success');
+  }
+
+  async function createReportPdfBlob() {
+    const pageCanvases = renderReportPdfPages();
+    const jpegPages = [];
+    for (const canvas of pageCanvases) {
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Nie udało się utworzyć strony PDF.')), 'image/jpeg', 0.92);
+      });
+      jpegPages.push(new Uint8Array(await blob.arrayBuffer()));
+    }
+    return buildPdfFromJpegPages(jpegPages, 1587, 1123);
+  }
+
+  function getReportRowsForCanvas() {
+    const { rowsById } = getAmpouleRowsByEntryId();
+    return getEntriesAscending().map((entry) => {
+      const ampouleRow = rowsById.get(entry.id);
+      return [
+        formatDateShort(entry.date),
+        entry.time || '—',
+        entry.status === 'given' ? `${formatDose(entry.dose)} ${entry.unit}` : '—',
+        entry.status === 'given' ? formatPlace(entry.side, entry.site) : '—',
+        entry.status === 'given' ? 'Podano' : 'Pominięto',
+        formatReportAmpouleCell(ampouleRow),
+        ampouleRow ? formatDateShort(ampouleRow.ampouleStartDate) : '—',
+        formatReportRemainingCell(ampouleRow),
+        entry.note || '—'
+      ];
+    });
+  }
+
+  function renderReportPdfPages() {
+    const width = 1587;
+    const height = 1123;
+    const margin = 58;
+    const tableWidth = width - margin * 2;
+    const columns = [122, 80, 112, 175, 105, 105, 135, 165, tableWidth - 999];
+    const headers = ['Data', 'Godzina', 'Dawka', 'Miejsce', 'Status', 'Ampułka', 'Start ampułki', 'Pozostało po wpisie', 'Uwagi'];
+    const rows = getReportRowsForCanvas();
+    const entries = getEntriesAscending();
+    const ampouleReport = ampouleReportSummary(getAmpouleInfo());
+    const generated = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long', timeStyle: 'short' }).format(new Date());
+    const pages = [];
+    let page = null;
+    let ctx = null;
+    let y = 0;
+
+    const createPage = (firstPage) => {
+      page = document.createElement('canvas');
+      page.width = width;
+      page.height = height;
+      ctx = page.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#17324d';
+      ctx.textBaseline = 'top';
+      if (firstPage) {
+        ctx.font = '700 38px Arial, sans-serif';
+        ctx.fillText('Dzienniczek hormonu wzrostu', margin, margin);
+        ctx.font = '20px Arial, sans-serif';
+        ctx.fillStyle = '#60768a';
+        ctx.fillText(`Raport wygenerowano: ${generated}`, margin, margin + 54);
+        ctx.fillText(`Zakres wpisów: ${getReportPeriodText(entries)}`, margin, margin + 84);
+        drawPdfSummaryCards(ctx, margin, margin + 128, tableWidth, entries, ampouleReport);
+        y = margin + 254;
+      } else {
+        ctx.font = '700 25px Arial, sans-serif';
+        ctx.fillStyle = '#17324d';
+        ctx.fillText('Dzienniczek hormonu wzrostu — ciąg dalszy', margin, margin);
+        y = margin + 48;
+      }
+      y = drawPdfTableHeader(ctx, margin, y, columns, headers);
+      pages.push(page);
+    };
+
+    createPage(true);
+    if (!rows.length) {
+      drawPdfCellText(ctx, 'Brak wpisów.', margin + 10, y + 10, tableWidth - 20, 18, '#17324d', false);
+      ctx.strokeStyle = '#cfdce5';
+      ctx.strokeRect(margin, y, tableWidth, 44);
+    } else {
+      rows.forEach((row) => {
+        const rowHeight = measurePdfRowHeight(ctx, row, columns);
+        if (y + rowHeight > height - margin - 42) createPage(false);
+        drawPdfTableRow(ctx, margin, y, columns, row, rowHeight);
+        y += rowHeight;
+      });
+    }
+
+    pages.forEach((canvas, index) => {
+      const pageCtx = canvas.getContext('2d');
+      pageCtx.font = '17px Arial, sans-serif';
+      pageCtx.fillStyle = '#60768a';
+      pageCtx.fillText('Aplikacja nie dobiera dawki i nie zastępuje zaleceń lekarza.', margin, height - margin + 10);
+      pageCtx.textAlign = 'right';
+      pageCtx.fillText(`Strona ${index + 1} z ${pages.length}`, width - margin, height - margin + 10);
+      pageCtx.textAlign = 'left';
+    });
+    return pages;
+  }
+
+  function drawPdfSummaryCards(ctx, x, y, width, entries, ampouleReport) {
+    const gap = 14;
+    const cardWidth = (width - gap * 3) / 4;
+    const cards = [
+      [String(entries.length), 'wszystkich wpisów'],
+      [String(entries.filter((entry) => entry.status === 'given').length), 'podań'],
+      [String(entries.filter((entry) => entry.status === 'skipped').length), 'pominiętych'],
+      [ampouleReport.number, ampouleReport.text]
+    ];
+    cards.forEach(([value, label], index) => {
+      const left = x + index * (cardWidth + gap);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#d9e5ed';
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, left, y, cardWidth, 92, 13);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0e927f';
+      ctx.font = '700 27px Arial, sans-serif';
+      ctx.fillText(String(value), left + 14, y + 12);
+      drawPdfCellText(ctx, String(label), left + 14, y + 49, cardWidth - 28, 16, '#60768a', false, 2);
+    });
+  }
+
+  function drawPdfTableHeader(ctx, x, y, columns, headers) {
+    let left = x;
+    const height = 46;
+    headers.forEach((header, index) => {
+      ctx.fillStyle = '#e9f7f4';
+      ctx.strokeStyle = '#cfdce5';
+      ctx.lineWidth = 1;
+      ctx.fillRect(left, y, columns[index], height);
+      ctx.strokeRect(left, y, columns[index], height);
+      drawPdfCellText(ctx, header, left + 7, y + 9, columns[index] - 14, 15, '#17324d', true, 2);
+      left += columns[index];
+    });
+    return y + height;
+  }
+
+  function measurePdfRowHeight(ctx, row, columns) {
+    let maxLines = 1;
+    row.forEach((value, index) => {
+      const lines = wrapCanvasText(ctx, String(value), columns[index] - 14, '15px Arial, sans-serif');
+      maxLines = Math.max(maxLines, Math.min(lines.length, index === 8 ? 5 : 3));
+    });
+    return Math.max(40, 16 + maxLines * 20);
+  }
+
+  function drawPdfTableRow(ctx, x, y, columns, row, height) {
+    let left = x;
+    row.forEach((value, index) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#cfdce5';
+      ctx.lineWidth = 1;
+      ctx.fillRect(left, y, columns[index], height);
+      ctx.strokeRect(left, y, columns[index], height);
+      drawPdfCellText(ctx, String(value), left + 7, y + 8, columns[index] - 14, 15, '#17324d', false, index === 8 ? 5 : 3);
+      left += columns[index];
+    });
+  }
+
+  function drawPdfCellText(ctx, text, x, y, maxWidth, fontSize, color, bold = false, maxLines = 3) {
+    const font = `${bold ? '700 ' : ''}${fontSize}px Arial, sans-serif`;
+    const lines = wrapCanvasText(ctx, text, maxWidth, font);
+    ctx.font = font;
+    ctx.fillStyle = color;
+    lines.slice(0, maxLines).forEach((line, index) => {
+      let value = line;
+      if (index === maxLines - 1 && lines.length > maxLines) value = `${line.replace(/[. ]+$/, '')}…`;
+      ctx.fillText(value, x, y + index * (fontSize + 5));
+    });
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth, font) {
+    ctx.font = font;
+    const words = String(text || '—').split(/\s+/);
+    const lines = [];
+    let line = '';
+    words.forEach((word) => {
+      const candidate = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(candidate).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    });
+    if (line) lines.push(line);
+    return lines.length ? lines : ['—'];
+  }
+
+  function roundRectPath(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + width, y, x + width, y + height, r);
+    ctx.arcTo(x + width, y + height, x, y + height, r);
+    ctx.arcTo(x, y + height, x, y, r);
+    ctx.arcTo(x, y, x + width, y, r);
+    ctx.closePath();
+  }
+
+  function buildPdfFromJpegPages(jpegPages, imageWidth, imageHeight) {
+    const encoder = new TextEncoder();
+    const objects = [];
+    const pageIds = jpegPages.map((_, index) => 3 + index * 3);
+    const imageIds = jpegPages.map((_, index) => 4 + index * 3);
+    const contentIds = jpegPages.map((_, index) => 5 + index * 3);
+    objects[1] = encoder.encode('<< /Type /Catalog /Pages 2 0 R >>');
+    objects[2] = encoder.encode(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`);
+    jpegPages.forEach((jpeg, index) => {
+      const pageId = pageIds[index];
+      const imageId = imageIds[index];
+      const contentId = contentIds[index];
+      objects[pageId] = encoder.encode(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im${index + 1} ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+      const imageHeader = encoder.encode(`<< /Type /XObject /Subtype /Image /Width ${imageWidth} /Height ${imageHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
+      const imageFooter = encoder.encode('\nendstream');
+      objects[imageId] = concatUint8Arrays([imageHeader, jpeg, imageFooter]);
+      const content = encoder.encode(`q\n841.89 0 0 595.28 0 0 cm\n/Im${index + 1} Do\nQ\n`);
+      objects[contentId] = concatUint8Arrays([
+        encoder.encode(`<< /Length ${content.length} >>\nstream\n`),
+        content,
+        encoder.encode('endstream')
+      ]);
+    });
+
+    const header = encoder.encode('%PDF-1.4\n%âãÏÓ\n');
+    const parts = [header];
+    const offsets = [0];
+    let offset = header.length;
+    for (let id = 1; id < objects.length; id += 1) {
+      const body = objects[id];
+      if (!body) continue;
+      offsets[id] = offset;
+      const objectBytes = concatUint8Arrays([encoder.encode(`${id} 0 obj\n`), body, encoder.encode('\nendobj\n')]);
+      parts.push(objectBytes);
+      offset += objectBytes.length;
+    }
+    const xrefOffset = offset;
+    const maxId = objects.length - 1;
+    let xref = `xref\n0 ${maxId + 1}\n0000000000 65535 f \n`;
+    for (let id = 1; id <= maxId; id += 1) xref += `${String(offsets[id] || 0).padStart(10, '0')} 00000 n \n`;
+    xref += `trailer\n<< /Size ${maxId + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+    parts.push(encoder.encode(xref));
+    return new Blob(parts, { type: 'application/pdf' });
   }
 
   function exportWord() {
@@ -2147,6 +2495,7 @@
       resetQuickDraftForToday();
       renderAll();
       showToast('Kopia została zaimportowana.', 'success');
+      closeDataDialog(el['backup-dialog']);
     } catch (error) {
       console.error(error);
       showToast(`Nie udało się zaimportować pliku JSON. ${error.message || ''}`.trim(), 'error', 7000);
@@ -2673,7 +3022,10 @@
     const targetIsField = event.target.matches('input, textarea, select, [contenteditable="true"]');
 
     if (event.key === 'Escape') {
-      if (el['entry-dialog'].open) closeEntryDialog();
+      if (el['report-preview-dialog'].open) closeDataDialog(el['report-preview-dialog']);
+      else if (el['export-report-dialog'].open) closeDataDialog(el['export-report-dialog']);
+      else if (el['backup-dialog'].open) closeDataDialog(el['backup-dialog']);
+      else if (el['entry-dialog'].open) closeEntryDialog();
       else if (el['place-picker-dialog'].open) closePlacePicker();
       else if (el['permissions-dialog'].open) el['permissions-dialog'].close();
       else stopVoiceRecognition();
@@ -2700,7 +3052,8 @@
       }
       if (key === 'p') {
         event.preventDefault();
-        exportPdf();
+        switchView('more');
+        openReportPreview();
         return;
       }
       if (key === 'w') {
@@ -2748,13 +3101,13 @@
       const response = await fetch('./app-version.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Brak pliku wersji');
       const version = await response.json();
-      const shortVersion = String(version.version || '').split(' - ')[0] || '2.0';
+      const shortVersion = String(version.version || '').split(' - ')[0] || '2.1';
       el['version-label'].textContent = `Wersja ${version.version}`;
       document.querySelectorAll('.brand-version').forEach((label) => { label.textContent = `v${shortVersion}`; });
       document.title = `Dzienniczek v${shortVersion}`;
     } catch (error) {
-      el['version-label'].textContent = 'Wersja 2.0';
-      document.querySelectorAll('.brand-version').forEach((label) => { label.textContent = 'v2.0'; });
+      el['version-label'].textContent = 'Wersja 2.1';
+      document.querySelectorAll('.brand-version').forEach((label) => { label.textContent = 'v2.1'; });
     }
   }
 
