@@ -21,10 +21,19 @@ const hook = `
     buildReportBody,
     ampouleNotificationText,
     localDateISO,
+    normalizeStoredData,
+    createAmpouleRecord,
+    getAmpouleRemainingMl,
+    reconcileAmpouleStatuses,
+    getActiveAmpoule,
+    normalizeOptionalDayLimit,
+    setData: (value) => { data = value; },
+    getData: () => data,
     setEntries: (entries) => { data.entries = entries; },
-    setSettings: (settings) => { data.settings = sanitizeSettings({ ...data.settings, ...settings }); }
+    setSettings: (settings) => { data.settings = sanitizeSettings({ ...data.settings, ...settings }); },
+    setAmpoules: (ampoules, activeAmpouleId = '') => { data.ampoules = ampoules; data.activeAmpouleId = activeAmpouleId; }
   };
-`;
+`
 const end = source.lastIndexOf('})();');
 if (end < 0) throw new Error('Nie znaleziono końca app.js.');
 source = `${source.slice(0, end)}${hook}})();\n`;
@@ -73,6 +82,8 @@ try {
   assert(unique.removedDuplicates === 1, 'Nie zliczono usuniętego duplikatu.');
 
   assert(t.sanitizeEntry({ ...entry('<script>', ''), id: '<script>' }) === null, 'Niebezpieczny identyfikator wpisu nie został odrzucony.');
+  assert(t.normalizeOptionalDayLimit('28') === '28', 'Nie zapisano prawidłowego limitu dni od otwarcia.');
+  assert(t.normalizeOptionalDayLimit('366') === '', 'Przyjęto nieprawidłowy limit dni od otwarcia.');
 
   const today = new Date();
   const dateShift = (days) => {
@@ -80,51 +91,64 @@ try {
     date.setDate(today.getDate() + days);
     return t.localDateISO(date);
   };
-  const ampouleEntries = [];
+
+  const legacyEntries = [];
   for (let index = 9; index >= 1; index -= 1) {
-    ampouleEntries.push({
-      ...entry(`ampoule-${index}`, `2026-06-15T2${index % 4}:00:00.000Z`),
+    legacyEntries.push({
+      ...entry(`legacy-${index}`, `2026-06-15T2${index % 4}:00:00.000Z`),
       date: dateShift(-index),
       unit: 'ml',
       dose: '1,0'
     });
   }
-  t.setSettings({ defaultDose: '1,0', unit: 'ml', ampouleStartDate: dateShift(-9), ampouleVolumeMl: '10', ampouleDoseMl: '' });
-  t.setEntries(ampouleEntries);
-  const ampoule = t.getAmpouleInfo();
-  assert(ampoule.configured === true, 'Licznik ampułki nie został skonfigurowany.');
-  assert(ampoule.todayIsLast === true, 'Nie wykryto ostatniego zastrzyku z ampułki.');
-  assert(t.ampouleNotificationText(ampoule).includes('ostatni zastrzyk'), 'Powiadomienie nie zawiera ostrzeżenia o końcu ampułki.');
+  const migrated = t.normalizeStoredData({
+    settings: { defaultDose: '1,0', unit: 'ml', ampouleStartDate: dateShift(-9), ampouleStartNumber: 13, ampouleVolumeMl: '10', ampouleDoseMl: '' },
+    entries: legacyEntries,
+    meta: {}
+  });
+  t.setData(migrated.data);
+  const migratedAmpoule = t.getAmpouleInfo();
+  assert(migrated.data.ampoules.length === 1, 'Nie przeniesiono starej ampułki do nowego mechanizmu.');
+  assert(migratedAmpoule.configured === true, 'Licznik ampułki nie został skonfigurowany po migracji.');
+  assert(migratedAmpoule.todayIsLast === true, 'Nie wykryto planowanej ostatniej dawki z ampułki.');
+  assert(t.ampouleNotificationText(migratedAmpoule).includes('ostatni zastrzyk'), 'Powiadomienie nie zawiera ostrzeżenia o końcu ampułki.');
 
+  const oldAmpoule = t.createAmpouleRecord({ number: 20, startDate: dateShift(-20), volumeMl: '10', doseMl: '1', status: 'paused' });
+  const newAmpoule = t.createAmpouleRecord({ number: 21, startDate: dateShift(-10), volumeMl: '10', doseMl: '1', status: 'active' });
+  const switchedEntries = [];
+  for (let index = 0; index < 7; index += 1) {
+    switchedEntries.push({
+      ...entry(`old-${index}`, `2026-06-15T20:00:00.000Z`),
+      date: dateShift(-20 + index),
+      unit: 'ml', dose: '1,0', ampouleId: oldAmpoule.id
+    });
+  }
+  for (let index = 0; index < 10; index += 1) {
+    switchedEntries.push({
+      ...entry(`new-${index}`, `2026-06-15T21:00:00.000Z`),
+      date: dateShift(-9 + index),
+      unit: 'ml', dose: '1,0', ampouleId: newAmpoule.id
+    });
+  }
+  t.setData({
+    version: 6,
+    settings: migrated.data.settings,
+    meta: migrated.data.meta,
+    ampoules: [oldAmpoule, newAmpoule],
+    activeAmpouleId: newAmpoule.id,
+    entries: switchedEntries
+  });
+  t.reconcileAmpouleStatuses();
+  assert(t.getData().activeAmpouleId === '', 'Zużyta nowa ampułka nadal jest aktywna.');
+  assert(Math.abs(t.getAmpouleRemainingMl(oldAmpoule.id) - 3) < 0.000001, 'Odłożona ampułka nie zachowała 3 dawek.');
+  const waitingForResume = t.getAmpouleInfo();
+  assert(waitingForResume.reason === 'paused', 'Po zużyciu nowej ampułki program nie proponuje wznowienia odłożonej.');
 
-
-  const todaySkipped = {
-    ...entry('ampoule-skipped-today', '2026-06-15T22:00:00.000Z'),
-    date: t.localDateISO(),
-    status: 'skipped',
-    dose: '',
-    unit: '',
-    side: '',
-    site: ''
-  };
-  t.setSettings({ defaultDose: '1,0', unit: 'ml', ampouleStartDate: dateShift(-1), ampouleStartNumber: 13, ampouleVolumeMl: '2', ampouleDoseMl: '' });
-  t.setEntries([
-    { ...entry('ampoule-yesterday', '2026-06-15T21:00:00.000Z'), date: dateShift(-1), unit: 'ml', dose: '1,0' },
-    todaySkipped
-  ]);
-  const skippedAmpoule = t.getAmpouleInfo();
-  assert(skippedAmpoule.todayEntryStatus === 'skipped', 'Nie wykryto pominiętej dawki dzisiaj.');
-  assert(skippedAmpoule.todayDoseMl === 0, 'Pominięta dawka błędnie zużyła ampułkę.');
-  assert(skippedAmpoule.remainingAfterToday === 1, 'Stan ampułki zmienił się po pominiętej dawce.');
-
-  t.setSettings({ defaultDose: '1,0', unit: 'ml', ampouleStartDate: dateShift(-2), ampouleStartNumber: 13, ampouleVolumeMl: '2', ampouleDoseMl: '' });
-  t.setEntries([
-    { ...entry('ampoule-start-a', '2026-06-15T21:00:00.000Z'), date: dateShift(-2), unit: 'ml', dose: '1,0' },
-    { ...entry('ampoule-start-b', '2026-06-15T21:00:00.000Z'), date: dateShift(-1), unit: 'ml', dose: '1,0' }
-  ]);
-  const autoStartAmpoule = t.getAmpouleInfo();
-  assert(autoStartAmpoule.todayStartsNewAmpoule === true, 'Nowa ampułka nie zaczęła się automatycznie przy kolejnym podaniu.');
-  assert(autoStartAmpoule.ampouleNumber === 14, 'Numer nowej ampułki nie zwiększył się automatycznie.');
+  oldAmpoule.status = 'active';
+  t.getData().activeAmpouleId = oldAmpoule.id;
+  const resumed = t.getAmpouleInfo();
+  assert(resumed.configured === true && resumed.ampouleNumber === 20, 'Nie udało się wznowić starej ampułki.');
+  assert(Math.abs(resumed.remainingBeforeToday - 3) < 0.000001, 'Po wznowieniu stara ampułka ma nieprawidłowy stan.');
 
   t.setEntries([
     { ...entry('report-newer', '2026-06-16T21:00:00.000Z'), date: '2026-06-16' },

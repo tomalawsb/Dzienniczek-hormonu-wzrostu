@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#19b8a6">
   <meta name="description" content="Prywatny dzienniczek podań hormonu wzrostu z obsługą głosową, klawiaturą, kalendarzem i historią.">
-  <title>Dzienniczek hormonu wzrostu</title>
+  <title>Dzienniczek v2.0</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icon-192.png?v=1.12" sizes="192x192">
-  <link rel="apple-touch-icon" href="./icon-192.png?v=1.12">
-  <link rel="stylesheet" href="./style.css?v=1.12">
+  <link rel="icon" href="./icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -19,7 +19,7 @@
       <div class="brand brand--desktop">
         <img src="./icon-192.png" alt="" width="46" height="46">
         <div>
-          <strong>Dzienniczek</strong>
+          <strong>Dzienniczek <span class="brand-version">v2.0</span></strong>
           <span>hormonu wzrostu</span>
         </div>
       </div>
@@ -37,12 +37,12 @@
         </button>
         <button class="nav-button" type="button" data-view="history">
           <span class="nav-icon" aria-hidden="true">↺</span>
-          <span>Raporty</span>
+          <span>Historia</span>
           <kbd>Alt+3</kbd>
         </button>
         <button class="nav-button" type="button" data-view="more">
           <span class="nav-icon" aria-hidden="true">•••</span>
-          <span>Ustawienia</span>
+          <span>Więcej</span>
           <kbd>Alt+4</kbd>
         </button>
       </nav>
@@ -58,7 +58,7 @@
         <div class="brand brand--mobile">
           <img src="./icon-192.png" alt="" width="42" height="42">
           <div>
-            <strong>Dzienniczek</strong>
+            <strong>Dzienniczek <span class="brand-version">v2.0</span></strong>
             <span>hormonu wzrostu</span>
           </div>
         </div>
@@ -79,7 +79,7 @@
 
           <article class="card action-card" aria-labelledby="main-action-heading">
             <div class="action-card__content">
-              <p class="eyebrow">Najważniejsze dzisiaj</p>
+              <p class="eyebrow">Dzisiejsza propozycja</p>
               <h2 id="main-action-heading">Proponowane miejsce: —</h2>
               <p id="main-action-text" class="muted">Sprawdź propozycję, dawkę i godzinę przed zapisaniem.</p>
               <div id="ampoule-alert" class="ampoule-alert" role="status" aria-live="polite">
@@ -88,29 +88,11 @@
               </div>
             </div>
             <div class="action-card__actions">
-              <button id="recommended-save-button" class="button button--primary" type="button">Wstaw propozycję</button>
+              <button id="recommended-save-button" class="button button--primary" type="button">Użyj propozycji</button>
               <button id="ampoule-start-main-button" class="button button--secondary is-hidden" type="button">Rozpocznij ampułkę dzisiaj</button>
               <button id="recommended-manual-button" class="button button--secondary is-hidden" type="button">Ustaw ampułkę</button>
             </div>
           </article>
-
-          <div class="priority-grid" aria-label="Najważniejsze informacje dzisiaj">
-            <article class="priority-card priority-card--status">
-              <span>Status</span>
-              <strong id="priority-status">—</strong>
-              <small id="priority-status-note">—</small>
-            </article>
-            <article class="priority-card">
-              <span>Miejsce</span>
-              <strong id="priority-place">—</strong>
-              <small id="priority-place-note">—</small>
-            </article>
-            <article class="priority-card">
-              <span>Ampułka</span>
-              <strong id="priority-ampoule">—</strong>
-              <small id="priority-ampoule-note">—</small>
-            </article>
-          </div>
 
           <div class="today-layout">
             <article class="card injection-card">
@@ -177,6 +159,9 @@
                     <strong id="last-place">Brak wcześniejszych wpisów</strong>
                   </div>
                 </div>
+                <span id="suggested-place" hidden></span>
+                <strong id="ampoule-status" hidden>Ustaw rozpoczęcie</strong>
+                <button id="use-suggestion-button" class="mini-button is-hidden" type="button" hidden aria-hidden="true"></button>
               </article>
 
               <article class="card calendar-preview-card">
@@ -206,7 +191,7 @@
             </div>
             <div class="page-heading-actions">
               <button class="button button--ghost button--small" type="button" data-go-home>← Dzisiaj</button>
-              <button class="button button--primary button--small" type="button" data-open-entry="selected">Dodaj / edytuj wybrany dzień</button>
+              <button class="button button--primary button--small" type="button" data-open-entry>Dodaj wpis</button>
             </div>
           </div>
 
@@ -234,7 +219,7 @@
                   <p class="eyebrow">Wybrany dzień</p>
                   <h2 id="selected-day-label">—</h2>
                 </div>
-                <button id="add-for-selected-day" class="mini-button" type="button">Dodaj / edytuj</button>
+                <button id="add-for-selected-day" class="mini-button" type="button">Dodaj</button>
               </div>
               <div id="selected-day-entries" class="day-entry-list"></div>
             </aside>
@@ -245,11 +230,11 @@
           <div class="page-heading page-heading--split-mobile">
             <div>
               <p class="eyebrow">Wszystkie wpisy</p>
-              <h1 id="history-heading">Raporty i historia</h1>
+              <h1 id="history-heading">Historia podań</h1>
             </div>
             <div class="page-heading-actions">
               <button class="button button--ghost button--small" type="button" data-go-home>← Dzisiaj</button>
-              <button class="button button--primary button--small" type="button" data-open-entry="today">Dodaj dzisiaj</button>
+              <button class="button button--primary button--small" type="button" data-open-entry>Dodaj wpis</button>
             </div>
           </div>
 
@@ -307,7 +292,7 @@
           <div class="page-heading page-heading--split-mobile">
             <div>
               <p class="eyebrow">Konfiguracja</p>
-              <h1 id="more-heading">Ustawienia</h1>
+              <h1 id="more-heading">Ustawienia i dane</h1>
             </div>
             <div class="page-heading-actions">
               <button class="button button--ghost button--small" type="button" data-go-home>← Dzisiaj</button>
@@ -332,8 +317,7 @@
                   </select>
                 </label>
                 <label>
-                  <span>Godzina propozycji</span>
-                  <small>Używana tylko jako godzina zapasowa. Nowy wpis dzisiejszy dostaje aktualną godzinę.</small>
+                  <span>Typowa godzina</span>
                   <input id="settings-time" type="time">
                 </label>
               </div>
@@ -361,9 +345,18 @@
                     <span>Zużycie na jedno podanie w ml</span>
                     <input id="ampoule-dose-ml" inputmode="decimal" autocomplete="off" placeholder="np. 1,0">
                   </label>
+                  <label>
+                    <span>Maks. dni od otwarcia (opcjonalnie)</span>
+                    <input id="ampoule-max-open-days" type="number" min="1" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="np. 28">
+                  </label>
                 </div>
                 <div class="button-row-wrap">
                   <button id="ampoule-start-today-button" class="button button--secondary button--small" type="button">Rozpocznij ampułkę dzisiaj</button>
+                  <button id="ampoule-new-button" class="button button--secondary button--small" type="button">Odłóż aktywną i rozpocznij nową</button>
+                </div>
+                <div class="ampoule-management" aria-live="polite">
+                  <strong id="ampoule-management-summary">Nie ma odłożonych ampułek.</strong>
+                  <div id="ampoule-list" class="ampoule-list"></div>
                 </div>
                 <p class="muted">Jeżeli dawka jest podawana w ml, aplikacja użyje dawki domyślnej. Przy innych jednostkach wpisz osobno zużycie w ml.</p>
               </div>
@@ -431,7 +424,7 @@
                 <button id="export-json-button" class="button button--secondary button--small" type="button">Eksportuj kopię JSON</button>
                 <button id="export-csv-button" class="button button--secondary button--small" type="button">Eksportuj historię CSV</button>
                 <button id="import-button" class="button button--secondary button--small" type="button">Importuj kopię JSON</button>
-                <input id="import-file" class="backup-file-input" type="file" accept="application/json,.json" aria-label="Wybierz plik kopii JSON">
+                <input id="import-file" class="sr-only" type="file" accept="application/json,.json">
                 <button id="clear-data-button" class="button button--danger button--small" type="button">Usuń wszystkie wpisy</button>
               </div>
             </article>
@@ -477,10 +470,10 @@
           <span aria-hidden="true">▦</span><span>Kalendarz</span>
         </button>
         <button class="mobile-nav-button" type="button" data-view="history">
-          <span aria-hidden="true">↺</span><span>Raporty</span>
+          <span aria-hidden="true">↺</span><span>Historia</span>
         </button>
         <button class="mobile-nav-button" type="button" data-view="more">
-          <span aria-hidden="true">⚙</span><span>Ustawienia</span>
+          <span aria-hidden="true">•••</span><span>Więcej</span>
         </button>
       </nav>
     </div>
@@ -489,7 +482,7 @@
   <dialog id="permissions-dialog" class="permissions-dialog" aria-labelledby="permissions-title">
     <div class="permissions-content">
       <div class="permissions-hero" aria-hidden="true">✓</div>
-      <p class="eyebrow">Zgody aplikacji</p>
+      <p class="eyebrow">Pierwsze uruchomienie</p>
       <h2 id="permissions-title">Zezwól na potrzebne funkcje</h2>
       <p class="muted">Każdą zgodę zatwierdzasz osobno. Bez zgody na mikrofon i powiadomienia aplikacja nadal działa ręcznie.</p>
 
@@ -530,16 +523,6 @@
       </div>
 
       <input id="entry-id" type="hidden">
-      <div class="entry-quick-actions" aria-label="Szybkie uzupełnienie wpisu">
-        <button id="entry-suggestion-button" class="button button--secondary button--small" type="button">Proponowane miejsce</button>
-        <button id="entry-current-time-button" class="button button--secondary button--small" type="button">Godzina teraz</button>
-      </div>
-      <div class="entry-place-presets" aria-label="Szybki wybór miejsca wkłucia">
-        <button class="place-preset" type="button" data-entry-place="lewa|brzuch">Lewy brzuch</button>
-        <button class="place-preset" type="button" data-entry-place="prawa|brzuch">Prawy brzuch</button>
-        <button class="place-preset" type="button" data-entry-place="lewa|udo">Lewe udo</button>
-        <button class="place-preset" type="button" data-entry-place="prawa|udo">Prawe udo</button>
-      </div>
       <div class="form-grid">
         <label>
           <span>Data</span>
@@ -623,6 +606,6 @@
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="live-region" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 
-  <script src="./app.js?v=1.12" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>

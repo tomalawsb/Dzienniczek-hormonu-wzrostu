@@ -8,6 +8,7 @@
   const ALLOWED_SIDES = new Set(['lewa', 'prawa']);
   const ALLOWED_SITES = new Set(['brzuch', 'udo', 'ramię', 'pośladek', 'łopatka']);
   const ALLOWED_STATUSES = new Set(['given', 'skipped']);
+  const ALLOWED_AMPOULE_STATUSES = new Set(['active', 'paused', 'finished']);
   const DEFAULT_AMPOULE_VOLUME_ML = '10';
   const startupWarnings = [];
   const MONTHS = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
@@ -43,7 +44,7 @@
   ];
 
   const defaultData = {
-    version: 5,
+    version: 6,
     settings: {
       defaultDose: '1,0',
       unit: 'mg',
@@ -55,12 +56,15 @@
       ampouleStartDate: '',
       ampouleStartNumber: 1,
       ampouleVolumeMl: DEFAULT_AMPOULE_VOLUME_ML,
-      ampouleDoseMl: ''
+      ampouleDoseMl: '',
+      ampouleMaxOpenDays: ''
     },
     meta: {
       onboardingCompleted: false,
       lastReminderDate: ''
     },
+    ampoules: [],
+    activeAmpouleId: '',
     entries: []
   };
 
@@ -106,17 +110,17 @@
       'current-date-label', 'today-entry-date', 'today-dose', 'today-time', 'today-status-heading', 'today-status-badge',
       'main-action-heading', 'main-action-text', 'recommended-save-button', 'recommended-manual-button',
       'ampoule-start-main-button', 'ampoule-alert', 'ampoule-alert-title', 'ampoule-alert-text',
-      'priority-status', 'priority-status-note', 'priority-place', 'priority-place-note', 'priority-ampoule', 'priority-ampoule-note',
       'voice-button', 'voice-help', 'voice-result', 'voice-result-text', 'selected-place', 'save-button', 'save-help',
-      'skip-button', 'last-place', 'mini-calendar', 'recent-list',
+      'skip-button', 'last-place', 'suggested-place', 'ampoule-status', 'use-suggestion-button', 'mini-calendar', 'recent-list',
       'date-chip', 'dose-chip', 'time-chip', 'place-field', 'entry-dialog', 'entry-form',
       'entry-dialog-title', 'entry-id', 'entry-date', 'entry-time', 'entry-dose', 'entry-unit', 'entry-side',
-      'entry-site', 'entry-status', 'entry-note', 'entry-suggestion-button', 'entry-current-time-button', 'delete-entry-button', 'dialog-close-button',
+      'entry-site', 'entry-status', 'entry-note', 'delete-entry-button', 'dialog-close-button',
       'dialog-cancel-button', 'toast-region', 'live-region', 'calendar-prev', 'calendar-next',
       'calendar-month-label', 'calendar-grid', 'selected-day-label', 'selected-day-entries',
       'add-for-selected-day', 'history-search', 'status-filter', 'site-filter', 'history-table-body',
       'history-empty', 'settings-dose', 'settings-unit', 'settings-time', 'ampoule-start-date',
-      'ampoule-start-number', 'ampoule-volume', 'ampoule-dose-ml', 'ampoule-start-today-button', 'voice-feedback-toggle',
+      'ampoule-start-number', 'ampoule-volume', 'ampoule-dose-ml', 'ampoule-max-open-days', 'ampoule-start-today-button', 'ampoule-new-button',
+      'ampoule-management-summary', 'ampoule-list', 'voice-feedback-toggle',
       'voice-confirm-toggle', 'save-voice-settings-button', 'save-settings-button', 'reminder-enabled-toggle', 'reminder-time',
       'save-reminder-button', 'notification-permission-status', 'request-notification-button',
       'test-notification-button', 'export-pdf-button', 'export-word-button', 'export-json-button',
@@ -131,124 +135,105 @@
   }
 
   function bindEvents() {
-    const on = (target, type, handler, options) => {
-      if (!target || typeof target.addEventListener !== 'function') {
-        console.warn('Brak elementu do obsługi zdarzenia:', type, target);
-        return;
-      }
-      target.addEventListener(type, (event) => {
-        try {
-          handler(event);
-        } catch (error) {
-          console.error('Błąd obsługi przycisku:', error);
-          showToast('Wystąpił błąd przycisku. Odśwież aplikację i spróbuj ponownie.', 'error', 7000);
-        }
-      }, options);
-    };
-
-    const onAll = (selector, type, handler, options) => {
-      document.querySelectorAll(selector).forEach((target) => on(target, type, handler, options));
-    };
-
-    onAll('[data-view]', 'click', (event) => switchView(event.currentTarget.dataset.view));
-    onAll('[data-go-home]', 'click', () => switchView('today'));
-    onAll('[data-open-entry]', 'click', (event) => {
-      const mode = event.currentTarget.dataset.openEntry || 'today';
-      openEntryForDate(mode === 'selected' ? selectedCalendarDate : localDateISO());
+    document.querySelectorAll('[data-view]').forEach((button) => {
+      button.addEventListener('click', () => switchView(button.dataset.view));
     });
 
-    on(el['date-chip'], 'click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-date'));
-    on(el['place-field'], 'click', openPlacePicker);
-    on(el['dose-chip'], 'click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-dose'));
-    on(el['time-chip'], 'click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-time'));
-    on(el['place-picker-options'], 'click', handlePlacePickerSelection);
-    on(el['place-picker-edit-button'], 'click', openPlaceDetailsFromPicker);
-    on(el['place-picker-close-button'], 'click', closePlacePicker);
-    on(el['place-picker-dialog'], 'click', (event) => {
+    document.querySelectorAll('[data-go-home]').forEach((button) => {
+      button.addEventListener('click', () => switchView('today'));
+    });
+
+    document.querySelectorAll('[data-open-entry]').forEach((button) => {
+      button.addEventListener('click', () => openEntryForDate(localDateISO()));
+    });
+
+    el['date-chip'].addEventListener('click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-date'));
+    el['place-field'].addEventListener('click', openPlacePicker);
+    el['dose-chip'].addEventListener('click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-dose'));
+    el['time-chip'].addEventListener('click', () => openEntryDialog(quickDraft.id || null, quickDraft, 'entry-time'));
+    el['place-picker-options'].addEventListener('click', handlePlacePickerSelection);
+    el['place-picker-edit-button'].addEventListener('click', openPlaceDetailsFromPicker);
+    el['place-picker-close-button'].addEventListener('click', closePlacePicker);
+    el['place-picker-dialog'].addEventListener('click', (event) => {
       if (event.target === el['place-picker-dialog']) closePlacePicker();
     });
-    on(el['recommended-save-button'], 'click', saveRecommendedDraft);
-    on(el['recommended-manual-button'], 'click', openAmpouleSettings);
-    on(el['ampoule-start-main-button'], 'click', setAmpouleStartToday);
-    on(el['voice-button'], 'click', toggleVoiceRecognition);
-    on(el['save-button'], 'click', saveQuickDraft);
-    on(el['skip-button'], 'click', prepareSkippedDraft);
+    el['recommended-save-button'].addEventListener('click', saveRecommendedDraft);
+    el['recommended-manual-button'].addEventListener('click', openAmpouleSettings);
+    el['ampoule-start-main-button'].addEventListener('click', setAmpouleStartToday);
+    el['voice-button'].addEventListener('click', toggleVoiceRecognition);
+    el['save-button'].addEventListener('click', saveQuickDraft);
+    el['skip-button'].addEventListener('click', prepareSkippedDraft);
+    el['use-suggestion-button'].addEventListener('click', useSuggestedPlace);
 
-    on(el['entry-form'], 'submit', handleEntrySubmit);
-    on(el['entry-suggestion-button'], 'click', applySuggestedPlaceToEntryForm);
-    onAll('[data-entry-place]', 'click', setEntryPlaceFromButton);
-    on(el['entry-current-time-button'], 'click', setEntryFormTimeNow);
-    on(el['dialog-close-button'], 'click', closeEntryDialog);
-    on(el['dialog-cancel-button'], 'click', closeEntryDialog);
-    on(el['delete-entry-button'], 'click', deleteEntryFromDialog);
-    on(el['entry-status'], 'change', updateEntryRequirements);
-    on(el['entry-dialog'], 'click', (event) => {
+    el['entry-form'].addEventListener('submit', handleEntrySubmit);
+    el['dialog-close-button'].addEventListener('click', closeEntryDialog);
+    el['dialog-cancel-button'].addEventListener('click', closeEntryDialog);
+    el['delete-entry-button'].addEventListener('click', deleteEntryFromDialog);
+    el['entry-status'].addEventListener('change', updateEntryRequirements);
+    el['entry-dialog'].addEventListener('click', (event) => {
       if (event.target === el['entry-dialog']) closeEntryDialog();
     });
-    on(el['entry-dialog'], 'cancel', (event) => {
-      event.preventDefault();
-      closeEntryDialog();
-    });
 
-    on(el['calendar-prev'], 'click', () => changeCalendarMonth(-1));
-    on(el['calendar-next'], 'click', () => changeCalendarMonth(1));
-    on(el['add-for-selected-day'], 'click', openOrEditSelectedDay);
-    on(el['calendar-grid'], 'keydown', handleCalendarKeydown);
+    el['calendar-prev'].addEventListener('click', () => changeCalendarMonth(-1));
+    el['calendar-next'].addEventListener('click', () => changeCalendarMonth(1));
+    el['add-for-selected-day'].addEventListener('click', openOrEditSelectedDay);
+    el['calendar-grid'].addEventListener('keydown', handleCalendarKeydown);
 
     [el['history-search'], el['status-filter'], el['site-filter']].forEach((control) => {
-      on(control, 'input', renderHistory);
-      on(control, 'change', renderHistory);
+      control.addEventListener('input', renderHistory);
+      control.addEventListener('change', renderHistory);
     });
-    on(el['history-table-body'], 'click', handleHistoryAction);
-    on(el['selected-day-entries'], 'click', handleDayDetailsAction);
+    el['history-table-body'].addEventListener('click', handleHistoryAction);
+    el['selected-day-entries'].addEventListener('click', handleDayDetailsAction);
 
-    on(el['save-settings-button'], 'click', saveSettings);
-    on(el['save-voice-settings-button'], 'click', saveVoiceSettings);
-    on(el['ampoule-start-today-button'], 'click', setAmpouleStartToday);
-    on(el['save-reminder-button'], 'click', saveReminderSettings);
-    on(el['request-notification-button'], 'click', requestNotificationPermission);
-    on(el['test-notification-button'], 'click', testReminderNotification);
-    on(el['export-pdf-button'], 'click', exportPdf);
-    on(el['export-word-button'], 'click', exportWord);
-    on(el['export-json-button'], 'click', exportJson);
-    on(el['export-csv-button'], 'click', exportCsv);
-    on(el['import-button'], 'click', openImportFilePicker);
-    on(el['import-button'], 'keydown', handleImportKeyboard);
-    on(el['import-file'], 'change', importJson);
-    on(el['clear-data-button'], 'click', clearAllEntries);
+    el['save-settings-button'].addEventListener('click', saveSettings);
+    el['save-voice-settings-button'].addEventListener('click', saveVoiceSettings);
+    el['ampoule-start-today-button'].addEventListener('click', setAmpouleStartToday);
+    el['ampoule-new-button'].addEventListener('click', startNewAmpoule);
+    el['ampoule-list'].addEventListener('click', handleAmpouleListAction);
+    el['save-reminder-button'].addEventListener('click', saveReminderSettings);
+    el['request-notification-button'].addEventListener('click', requestNotificationPermission);
+    el['test-notification-button'].addEventListener('click', testReminderNotification);
+    el['export-pdf-button'].addEventListener('click', exportPdf);
+    el['export-word-button'].addEventListener('click', exportWord);
+    el['export-json-button'].addEventListener('click', exportJson);
+    el['export-csv-button'].addEventListener('click', exportCsv);
+    el['import-button'].addEventListener('click', () => el['import-file'].click());
+    el['import-file'].addEventListener('change', importJson);
+    el['clear-data-button'].addEventListener('click', clearAllEntries);
 
-    on(el['permission-microphone-button'], 'click', requestMicrophonePermission);
-    on(el['permission-notification-button'], 'click', requestNotificationPermission);
-    on(el['permission-storage-button'], 'click', requestPersistentStorage);
-    on(el['permissions-finish-button'], 'click', finishPermissionsOnboarding);
-    on(el['permissions-skip-button'], 'click', skipPermissionsOnboarding);
-    on(el['open-permissions-button'], 'click', openPermissionsDialog);
-    on(el['permissions-dialog'], 'cancel', () => {
+    el['permission-microphone-button'].addEventListener('click', requestMicrophonePermission);
+    el['permission-notification-button'].addEventListener('click', requestNotificationPermission);
+    el['permission-storage-button'].addEventListener('click', requestPersistentStorage);
+    el['permissions-finish-button'].addEventListener('click', finishPermissionsOnboarding);
+    el['permissions-skip-button'].addEventListener('click', skipPermissionsOnboarding);
+    el['open-permissions-button'].addEventListener('click', openPermissionsDialog);
+    el['permissions-dialog'].addEventListener('cancel', () => {
       if (!data.meta.onboardingCompleted) skipPermissionsOnboarding({ silent: true });
     });
 
     [el['header-install-button'], el['desktop-install-button'], el['settings-install-button']].forEach((button) => {
-      on(button, 'click', installPwa);
+      button.addEventListener('click', installPwa);
     });
 
-    on(window, 'beforeinstallprompt', (event) => {
+    window.addEventListener('beforeinstallprompt', (event) => {
       event.preventDefault();
       deferredInstallPrompt = event;
       updateOnlineInstallState();
     });
-    on(window, 'appinstalled', () => {
+    window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       updateOnlineInstallState();
       showToast('Aplikacja została zainstalowana.', 'success');
     });
 
-    on(document, 'keydown', handleGlobalKeyboard);
-    on(window, 'focus', handleAppResume);
-    on(document, 'visibilitychange', () => {
+    document.addEventListener('keydown', handleGlobalKeyboard);
+    window.addEventListener('focus', handleAppResume);
+    document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') handleAppResume();
     });
-    on(window, 'hashchange', () => switchView(viewFromHash(), { updateHash: false, focus: false, smooth: false }));
-    on(window, 'storage', (event) => {
+    window.addEventListener('hashchange', () => switchView(viewFromHash(), { updateHash: false, focus: false, smooth: false }));
+    window.addEventListener('storage', (event) => {
       if (event.key === STORAGE_KEY) {
         data = loadData();
         resetQuickDraftForToday();
@@ -288,13 +273,20 @@
     const entriesInput = Array.isArray(parsed?.entries) ? parsed.entries : [];
     const sanitized = entriesInput.map(sanitizeEntry).filter(Boolean);
     const { entries, removedDuplicates } = keepOneEntryPerDate(sanitized);
+    const settings = sanitizeSettings(parsed?.settings);
+    const storedAmpoules = Array.isArray(parsed?.ampoules) ? parsed.ampoules.map(sanitizeAmpoule).filter(Boolean) : [];
+    const migrated = storedAmpoules.length
+      ? normalizeAmpouleCollection(storedAmpoules, entries, parsed?.activeAmpouleId)
+      : migrateLegacyAmpoules(entries, settings);
     return {
       removedDuplicates,
       data: {
-        version: 5,
-        settings: sanitizeSettings(parsed?.settings),
+        version: 6,
+        settings,
         meta: sanitizeMeta(parsed?.meta),
-        entries
+        ampoules: migrated.ampoules,
+        activeAmpouleId: migrated.activeAmpouleId,
+        entries: migrated.entries
       }
     };
   }
@@ -312,7 +304,8 @@
       ampouleStartDate: isValidIsoDate(settings.ampouleStartDate) ? settings.ampouleStartDate : defaultData.settings.ampouleStartDate,
       ampouleStartNumber: normalizeAmpouleNumber(settings.ampouleStartNumber),
       ampouleVolumeMl: normalizePositiveDecimal(settings.ampouleVolumeMl) || defaultData.settings.ampouleVolumeMl,
-      ampouleDoseMl: normalizeOptionalPositiveDecimal(settings.ampouleDoseMl)
+      ampouleDoseMl: normalizeOptionalPositiveDecimal(settings.ampouleDoseMl),
+      ampouleMaxOpenDays: normalizeOptionalDayLimit(settings.ampouleMaxOpenDays)
     };
   }
 
@@ -321,6 +314,91 @@
       onboardingCompleted: Boolean(meta.onboardingCompleted),
       lastReminderDate: isValidIsoDate(meta.lastReminderDate) ? meta.lastReminderDate : ''
     };
+  }
+
+  function sanitizeAmpoule(ampoule) {
+    if (!ampoule || typeof ampoule !== 'object') return null;
+    const id = typeof ampoule.id === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(ampoule.id) ? ampoule.id : '';
+    const startDate = isValidIsoDate(ampoule.startDate) ? ampoule.startDate : '';
+    const volumeMl = normalizePositiveDecimal(ampoule.volumeMl);
+    const doseMl = normalizePositiveDecimal(ampoule.doseMl);
+    if (!id || !startDate || !volumeMl || !doseMl) return null;
+    return {
+      id,
+      number: normalizeAmpouleNumber(ampoule.number),
+      startDate,
+      volumeMl,
+      doseMl,
+      status: ALLOWED_AMPOULE_STATUSES.has(ampoule.status) ? ampoule.status : 'paused',
+      createdAt: isValidDateTime(ampoule.createdAt) ? ampoule.createdAt : new Date(`${startDate}T00:00:00`).toISOString(),
+      updatedAt: isValidDateTime(ampoule.updatedAt) ? ampoule.updatedAt : ''
+    };
+  }
+
+  function normalizeAmpouleCollection(ampoules, entries, requestedActiveId = '') {
+    const byId = new Map(ampoules.map((ampoule) => [ampoule.id, ampoule]));
+    const normalizedEntries = entries.map((entry) => ({
+      ...entry,
+      ampouleId: entry.ampouleId && byId.has(entry.ampouleId) ? entry.ampouleId : ''
+    }));
+    const remainingById = new Map(ampoules.map((ampoule) => {
+      const fallbackDoseMl = decimalToNumber(ampoule.doseMl);
+      const used = normalizedEntries
+        .filter((entry) => entry.ampouleId === ampoule.id && entry.status === 'given')
+        .reduce((sum, entry) => sum + getEntryAmpouleDoseMl(entry, fallbackDoseMl), 0);
+      return [ampoule.id, Math.max(0, decimalToNumber(ampoule.volumeMl) - used)];
+    }));
+    let activeAmpouleId = typeof requestedActiveId === 'string'
+      && byId.has(requestedActiveId)
+      && (remainingById.get(requestedActiveId) || 0) > 0.000001
+      ? requestedActiveId
+      : '';
+    if (!activeAmpouleId) {
+      activeAmpouleId = ampoules.find((ampoule) => ampoule.status === 'active' && (remainingById.get(ampoule.id) || 0) > 0.000001)?.id || '';
+    }
+    const normalizedAmpoules = ampoules.map((ampoule) => {
+      const remaining = remainingById.get(ampoule.id) || 0;
+      return {
+        ...ampoule,
+        status: remaining <= 0.000001
+          ? 'finished'
+          : (ampoule.id === activeAmpouleId ? 'active' : 'paused')
+      };
+    });
+    return { ampoules: normalizedAmpoules, activeAmpouleId, entries: normalizedEntries };
+  }
+
+  function migrateLegacyAmpoules(entries, settings) {
+    const startDate = settings.ampouleStartDate || '';
+    const volumeMl = decimalToNumber(settings.ampouleVolumeMl);
+    const doseMl = settings.unit === 'ml' ? decimalToNumber(settings.defaultDose) : decimalToNumber(settings.ampouleDoseMl);
+    if (!startDate || !volumeMl || !doseMl) return { ampoules: [], activeAmpouleId: '', entries };
+
+    const ampoules = [];
+    const migratedEntries = entries.map((entry) => ({ ...entry, ampouleId: entry.ampouleId || '' }));
+    let number = normalizeAmpouleNumber(settings.ampouleStartNumber);
+    let current = createAmpouleRecord({ number, startDate, volumeMl, doseMl, status: 'active' });
+    ampoules.push(current);
+    let remainingMl = volumeMl;
+
+    migratedEntries
+      .filter((entry) => entry.date >= startDate)
+      .sort((a, b) => ampouleSortKey(a).localeCompare(ampouleSortKey(b)))
+      .forEach((entry) => {
+        if (entry.status === 'given' && remainingMl <= 0.000001) {
+          current.status = 'finished';
+          number += 1;
+          current = createAmpouleRecord({ number, startDate: entry.date, volumeMl, doseMl, status: 'active' });
+          ampoules.push(current);
+          remainingMl = volumeMl;
+        }
+        entry.ampouleId = current.id;
+        if (entry.status === 'given') remainingMl = Math.max(0, remainingMl - getEntryAmpouleDoseMl(entry, doseMl));
+      });
+
+    if (remainingMl <= 0.000001) current.status = 'finished';
+    const activeAmpouleId = current.status === 'active' ? current.id : '';
+    return { ampoules, activeAmpouleId, entries: migratedEntries };
   }
 
   function sanitizeEntry(entry) {
@@ -338,7 +416,8 @@
       status,
       note: typeof entry.note === 'string' ? entry.note.trim().slice(0, MAX_NOTE_LENGTH) : '',
       createdAt: isValidDateTime(entry.createdAt) ? entry.createdAt : new Date(`${date}T${time}:00`).toISOString(),
-      updatedAt: isValidDateTime(entry.updatedAt) ? entry.updatedAt : ''
+      updatedAt: isValidDateTime(entry.updatedAt) ? entry.updatedAt : '',
+      ampouleId: typeof entry.ampouleId === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(entry.ampouleId) ? entry.ampouleId : ''
     };
 
     if (status === 'skipped') {
@@ -559,6 +638,8 @@
       : 'Brak wcześniejszych wpisów';
 
     const suggestion = getSuggestedPlace(new Date());
+    el['suggested-place'].textContent = capitalize(formatPlace(suggestion.side, suggestion.site));
+
     const ampouleInfo = getAmpouleInfo();
     renderMainRecommendation({ todayEntry, ready, suggestion, ampouleInfo, editingExisting });
   }
@@ -584,7 +665,7 @@
     } else {
       el['main-action-heading'].textContent = `Proponowane miejsce: ${suggestedPlace}`;
       el['main-action-text'].textContent = `Dawka: ${doseText}. Godzina: ${quickDraft.time}. Przed zapisem możesz zmienić dawkę, godzinę albo miejsce.`;
-      el['recommended-save-button'].textContent = 'Wstaw propozycję';
+      el['recommended-save-button'].textContent = 'Użyj propozycji';
     }
 
     if (!ampouleInfo.configured && ampouleInfo.reason === 'start') {
@@ -594,37 +675,22 @@
     } else if (!ampouleInfo.configured && ampouleInfo.reason === 'dose') {
       el['recommended-manual-button'].classList.remove('is-hidden');
       el['recommended-manual-button'].textContent = 'Ustaw dawkę ampułki';
+    } else if (!ampouleInfo.configured && ampouleInfo.reason === 'paused') {
+      el['recommended-manual-button'].classList.remove('is-hidden');
+      el['recommended-manual-button'].textContent = 'Wybierz odłożoną ampułkę';
+    } else if (!ampouleInfo.configured && ampouleInfo.reason === 'finished') {
+      el['recommended-manual-button'].classList.remove('is-hidden');
+      el['recommended-manual-button'].textContent = 'Rozpocznij nową ampułkę';
     } else if (ampouleInfo.todayIsLast) {
       el['recommended-manual-button'].classList.remove('is-hidden');
       el['recommended-manual-button'].textContent = 'Ustawienia ampułki';
     }
 
     const ampouleMessage = ampouleSummary(ampouleInfo);
+    el['ampoule-status'].textContent = ampouleMessage.short;
     el['ampoule-alert-title'].textContent = ampouleMessage.title;
     el['ampoule-alert-text'].textContent = ampouleMessage.text;
     el['ampoule-alert'].className = `ampoule-alert ampoule-alert--${ampouleMessage.level}`;
-    renderPriorityCards({ todayEntry, ready, suggestion, ampouleMessage });
-  }
-
-  function renderPriorityCards({ todayEntry, ready, suggestion, ampouleMessage }) {
-    if (todayEntry?.status === 'given') {
-      el['priority-status'].textContent = 'Podano';
-      el['priority-status-note'].textContent = `Zapisano o ${todayEntry.time}`;
-      el['priority-place'].textContent = capitalize(formatPlace(todayEntry.side, todayEntry.site));
-      el['priority-place-note'].textContent = 'Miejsce zapisane w dzisiejszym wpisie';
-    } else if (todayEntry?.status === 'skipped') {
-      el['priority-status'].textContent = 'Pominięto';
-      el['priority-status-note'].textContent = `Godzina: ${todayEntry.time}`;
-      el['priority-place'].textContent = 'Bez miejsca';
-      el['priority-place-note'].textContent = 'Dawka oznaczona jako pominięta';
-    } else {
-      el['priority-status'].textContent = ready ? 'Gotowe do zapisu' : 'Brak wpisu';
-      el['priority-status-note'].textContent = ready ? 'Naciśnij „Zapisz podanie”' : 'Uzupełnij albo wstaw propozycję';
-      el['priority-place'].textContent = capitalize(formatPlace(suggestion.side, suggestion.site));
-      el['priority-place-note'].textContent = 'Proponowane następne miejsce';
-    }
-    el['priority-ampoule'].textContent = ampouleMessage.short;
-    el['priority-ampoule-note'].textContent = ampouleMessage.text;
   }
 
   function quickDraftSaveHelpMessage(ready) {
@@ -776,6 +842,8 @@
     el['ampoule-start-number'].value = data.settings.ampouleStartNumber || 1;
     el['ampoule-volume'].value = data.settings.ampouleVolumeMl || DEFAULT_AMPOULE_VOLUME_ML;
     el['ampoule-dose-ml'].value = data.settings.ampouleDoseMl || '';
+    el['ampoule-max-open-days'].value = data.settings.ampouleMaxOpenDays || '';
+    renderAmpouleManagement();
     el['voice-feedback-toggle'].checked = Boolean(data.settings.voiceFeedback);
     el['voice-confirm-toggle'].checked = Boolean(data.settings.voiceConfirm);
     el['reminder-enabled-toggle'].checked = Boolean(data.settings.reminderEnabled);
@@ -832,18 +900,15 @@
   }
 
   function renderPlacePickerOptions() {
-    const sites = ['brzuch', 'udo', 'ramię', 'pośladek', 'łopatka'];
-    el['place-picker-options'].innerHTML = sites.map((site) => `
-      <div class="place-option-row">
-        <strong>${escapeHtml(capitalize(SITE_LABELS[site] || site))}</strong>
-        <div>
-          ${['lewa', 'prawa'].map((side) => {
-            const active = quickDraft.side === side && quickDraft.site === site;
-            return `<button class="place-option${active ? ' is-active' : ''}" type="button" data-side="${side}" data-site="${site}" aria-pressed="${active ? 'true' : 'false'}">${escapeHtml(capitalize(side))}</button>`;
-          }).join('')}
-        </div>
-      </div>
-    `).join('');
+    el['place-picker-options'].innerHTML = ROTATION.map(([side, site]) => {
+      const active = quickDraft.side === side && quickDraft.site === site;
+      return `
+        <button class="place-option${active ? ' is-active' : ''}" type="button" data-side="${side}" data-site="${site}" aria-pressed="${active ? 'true' : 'false'}">
+          <span>${escapeHtml(capitalize(side))}</span>
+          <strong>${escapeHtml(capitalize(SITE_LABELS[site] || site))}</strong>
+        </button>
+      `;
+    }).join('');
   }
 
   function handlePlacePickerSelection(event) {
@@ -887,15 +952,7 @@
     const entry = entryId ? data.entries.find((item) => item.id === entryId) : null;
     const source = entry
       ? { ...entry, ...(draftOverride || {}) }
-      : { ...createDefaultDraft(), ...(draftOverride || {}) };
-    if (!entry && source.status !== 'skipped' && (!source.side || !source.site)) {
-      const suggestion = getSuggestedPlace(dateTimeFromEntry(source) || new Date());
-      source.side = suggestion.side;
-      source.site = suggestion.site;
-    }
-    if (!entry && source.date === localDateISO() && (!draftOverride || !draftOverride.time)) {
-      source.time = localTime();
-    }
+      : { ...createDefaultDraft({ time: data.settings.defaultTime }), ...(draftOverride || {}) };
     el['entry-dialog-title'].textContent = entry ? 'Edytuj wpis' : 'Dodaj wpis';
     el['entry-id'].value = source.id || '';
     el['entry-date'].value = source.date || localDateISO();
@@ -925,38 +982,6 @@
       field.disabled = !given;
       field.closest('.form-field--given-only')?.classList.toggle('is-hidden', !given);
     });
-  }
-
-  function applySuggestedPlaceToEntryForm() {
-    const source = {
-      date: el['entry-date'].value || localDateISO(),
-      time: el['entry-time'].value || localTime()
-    };
-    const suggestion = getSuggestedPlace(dateTimeFromEntry(source) || new Date());
-    el['entry-status'].value = 'given';
-    el['entry-side'].value = suggestion.side;
-    el['entry-site'].value = suggestion.site;
-    if (!el['entry-dose'].value) el['entry-dose'].value = data.settings.defaultDose;
-    if (!el['entry-unit'].value) el['entry-unit'].value = data.settings.unit;
-    updateEntryRequirements();
-    showToast(`Wstawiono: ${formatPlace(suggestion.side, suggestion.site)}.`, 'success');
-  }
-
-  function setEntryPlaceFromButton(event) {
-    const [side, site] = String(event.currentTarget.dataset.entryPlace || '').split('|');
-    if (!ALLOWED_SIDES.has(side) || !ALLOWED_SITES.has(site)) return;
-    el['entry-status'].value = 'given';
-    el['entry-side'].value = side;
-    el['entry-site'].value = site;
-    if (!el['entry-dose'].value) el['entry-dose'].value = data.settings.defaultDose;
-    if (!el['entry-unit'].value) el['entry-unit'].value = data.settings.unit;
-    updateEntryRequirements();
-    showToast(`Wybrano: ${formatPlace(side, site)}.`, 'success');
-  }
-
-  function setEntryFormTimeNow() {
-    el['entry-time'].value = localTime();
-    showToast('Ustawiono aktualną godzinę.', 'success');
   }
 
   function handleEntrySubmit(event) {
@@ -990,9 +1015,25 @@
       return;
     }
 
+    let ampouleId = existingById?.ampouleId || '';
+    if (!ampouleId && status === 'given') {
+      const resolvedAmpouleId = ensureActiveAmpouleForDate(entry.date);
+      if (resolvedAmpouleId === null) {
+        showToast('Najpierw wybierz odłożoną ampułkę albo rozpocznij nową.', 'error', 6500);
+        closeEntryDialog();
+        openAmpouleSettings();
+        return;
+      }
+      ampouleId = resolvedAmpouleId;
+    } else if (!ampouleId && status === 'skipped') {
+      ampouleId = getActiveAmpoule()?.id || '';
+    }
+    entry.ampouleId = ampouleId;
+
     const existingIndex = data.entries.findIndex((item) => item.id === entry.id);
     if (existingIndex >= 0) data.entries[existingIndex] = entry;
     else data.entries.push(entry);
+    reconcileAmpouleStatuses();
     if (!persistData()) return;
     closeEntryDialog();
     selectedCalendarDate = entry.date;
@@ -1014,7 +1055,7 @@
     const suggestion = getSuggestedPlace(new Date());
     quickDraft = createDefaultDraft({
       date: today,
-      time: localTime(),
+      time: data.settings.defaultTime,
       side: suggestion.side,
       site: suggestion.site,
       status: 'given'
@@ -1039,11 +1080,135 @@
   }
 
   function setAmpouleStartToday() {
-    data.settings.ampouleStartDate = localDateISO();
-    if (el['ampoule-start-date']) el['ampoule-start-date'].value = data.settings.ampouleStartDate;
+    const today = localDateISO();
+    data.settings.ampouleStartDate = today;
+    if (el['ampoule-start-date']) el['ampoule-start-date'].value = today;
+
+    const active = getActiveAmpoule();
+    if (!active) {
+      const doseMl = getConfiguredAmpouleDoseMl();
+      const volumeMl = decimalToNumber(data.settings.ampouleVolumeMl);
+      if (doseMl && volumeMl) {
+        const ampoule = createAmpouleRecord({
+          number: data.ampoules.length ? nextAmpouleNumber(true) : data.settings.ampouleStartNumber,
+          startDate: today,
+          volumeMl,
+          doseMl,
+          status: 'active'
+        });
+        data.ampoules.push(ampoule);
+        data.activeAmpouleId = ampoule.id;
+      }
+    } else if (!getEntriesForAmpoule(active.id).some((entry) => entry.status === 'given')) {
+      active.startDate = today;
+      active.updatedAt = new Date().toISOString();
+    }
+
     if (!persistData()) return;
     renderAll();
     showToast('Ustawiono dzisiejszą datę rozpoczęcia ampułki.', 'success');
+  }
+
+  function readAmpouleFormValues() {
+    const volumeMl = normalizePositiveDecimal(el['ampoule-volume'].value) || DEFAULT_AMPOULE_VOLUME_ML;
+    const formUnit = ALLOWED_UNITS.has(el['settings-unit'].value) ? el['settings-unit'].value : data.settings.unit;
+    const doseMl = formUnit === 'ml'
+      ? normalizePositiveDecimal(el['settings-dose'].value)
+      : normalizeOptionalPositiveDecimal(el['ampoule-dose-ml'].value);
+    return {
+      volumeMl,
+      doseMl,
+      startDate: el['ampoule-start-date'].value || localDateISO(),
+      number: normalizeAmpouleNumber(el['ampoule-start-number'].value)
+    };
+  }
+
+  function startNewAmpoule() {
+    const values = readAmpouleFormValues();
+    if (!values.doseMl) {
+      showToast('Najpierw ustaw zużycie na jedno podanie w ml.', 'error');
+      return;
+    }
+
+    const active = getActiveAmpoule();
+    const hadActiveAmpoule = Boolean(active);
+    if (active && getAmpouleRemainingMl(active.id) > 0.000001) active.status = 'paused';
+    else if (active) active.status = 'finished';
+
+    const ampoule = createAmpouleRecord({
+      number: nextAmpouleNumber(true),
+      startDate: localDateISO(),
+      volumeMl: values.volumeMl,
+      doseMl: values.doseMl,
+      status: 'active'
+    });
+    data.ampoules.push(ampoule);
+    data.activeAmpouleId = ampoule.id;
+    data.settings.ampouleStartDate = ampoule.startDate;
+    data.settings.ampouleStartNumber = ampoule.number;
+    data.settings.ampouleVolumeMl = ampoule.volumeMl;
+    data.settings.ampouleDoseMl = data.settings.unit === 'ml' ? '' : ampoule.doseMl;
+    if (!persistData()) return;
+    renderAll();
+    showToast(hadActiveAmpoule
+      ? `Rozpoczęto ampułkę ${ampoule.number}. Poprzednia została odłożona.`
+      : `Rozpoczęto ampułkę ${ampoule.number}.`, 'success');
+  }
+
+  function handleAmpouleListAction(event) {
+    const button = event.target.closest('[data-resume-ampoule-id]');
+    if (!button) return;
+    resumeAmpoule(button.dataset.resumeAmpouleId);
+  }
+
+  function resumeAmpoule(ampouleId) {
+    const target = getAmpouleById(ampouleId);
+    if (!target || getAmpouleRemainingMl(target.id) <= 0.000001) {
+      showToast('Tej ampułki nie można wznowić, ponieważ jest już zużyta.', 'error');
+      return;
+    }
+    const active = getActiveAmpoule();
+    if (active && active.id !== target.id) active.status = getAmpouleRemainingMl(active.id) > 0.000001 ? 'paused' : 'finished';
+    target.status = 'active';
+    target.updatedAt = new Date().toISOString();
+    data.activeAmpouleId = target.id;
+    data.settings.ampouleStartDate = target.startDate;
+    data.settings.ampouleStartNumber = target.number;
+    data.settings.ampouleVolumeMl = target.volumeMl;
+    data.settings.ampouleDoseMl = data.settings.unit === 'ml' ? '' : target.doseMl;
+    if (!persistData()) return;
+    renderAll();
+    showToast(`Wznowiono ampułkę ${target.number}.`, 'success');
+  }
+
+  function renderAmpouleManagement() {
+    const active = getActiveAmpoule();
+    const paused = getOpenPausedAmpoules();
+    if (active) {
+      const openWarning = isAmpouleOpenTooLong(active) ? ' Przekroczono ustawiony limit czasu od otwarcia.' : '';
+      el['ampoule-management-summary'].textContent = `Aktywna: ampułka ${active.number}, pozostało około ${formatMl(getAmpouleRemainingMl(active.id))} ml.${openWarning}`;
+      el['ampoule-new-button'].textContent = 'Odłóż aktywną i rozpocznij nową';
+    } else if (paused.length) {
+      el['ampoule-management-summary'].textContent = 'Brak aktywnej ampułki. Wybierz jedną z odłożonych albo rozpocznij nową.';
+      el['ampoule-new-button'].textContent = 'Rozpocznij nową ampułkę';
+    } else {
+      el['ampoule-management-summary'].textContent = 'Nie ma odłożonych ampułek.';
+      el['ampoule-new-button'].textContent = 'Rozpocznij nową ampułkę';
+    }
+
+    const visible = [...data.ampoules]
+      .filter((ampoule) => ampoule.status !== 'finished' || ampoule.id === data.activeAmpouleId)
+      .sort((a, b) => (a.status === 'active' ? -1 : b.status === 'active' ? 1 : b.number - a.number));
+    el['ampoule-list'].innerHTML = visible.length ? visible.map((ampoule) => {
+      const remaining = getAmpouleRemainingMl(ampoule.id);
+      const status = ampoule.id === data.activeAmpouleId ? 'Aktywna' : 'Odłożona';
+      const openDays = getAmpouleOpenDays(ampoule);
+      const tooLong = isAmpouleOpenTooLong(ampoule);
+      const action = ampoule.id !== data.activeAmpouleId && remaining > 0.000001
+        ? `<button class="mini-button" type="button" data-resume-ampoule-id="${ampoule.id}">Wznów</button>`
+        : '';
+      return `<div class="ampoule-list-item${tooLong ? ' ampoule-list-item--warning' : ''}"><div><strong>Ampułka ${ampoule.number}</strong><span>${status} · start ${formatDateShort(ampoule.startDate)} · otwarta ${openDays} ${plural(openDays, 'dzień', 'dni', 'dni')} · pozostało ${formatMl(remaining)} ml${tooLong ? ' · przekroczony limit' : ''}</span></div>${action}</div>`;
+    }).join('') : '<p class="muted">Lista rozpoczętych ampułek jest pusta.</p>';
   }
 
   function saveQuickDraft() {
@@ -1060,6 +1225,19 @@
       return;
     }
 
+    let ampouleId = existingById?.ampouleId || quickDraft.ampouleId || '';
+    if (!ampouleId && quickDraft.status === 'given') {
+      const resolvedAmpouleId = ensureActiveAmpouleForDate(quickDraft.date);
+      if (resolvedAmpouleId === null) {
+        showToast('Najpierw wybierz odłożoną ampułkę albo rozpocznij nową.', 'error', 6500);
+        openAmpouleSettings();
+        return;
+      }
+      ampouleId = resolvedAmpouleId;
+    } else if (!ampouleId && quickDraft.status === 'skipped') {
+      ampouleId = getActiveAmpoule()?.id || '';
+    }
+
     const entry = sanitizeEntry({
       ...quickDraft,
       id: existingById?.id || createId(),
@@ -1067,6 +1245,7 @@
       unit: quickDraft.status === 'given' ? quickDraft.unit : '',
       side: quickDraft.status === 'given' ? quickDraft.side : '',
       site: quickDraft.status === 'given' ? quickDraft.site : '',
+      ampouleId,
       createdAt: existingById?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     });
@@ -1078,6 +1257,7 @@
     const existingIndex = data.entries.findIndex((item) => item.id === entry.id);
     if (existingIndex >= 0) data.entries[existingIndex] = entry;
     else data.entries.push(entry);
+    reconcileAmpouleStatuses();
     if (!persistData()) return;
     selectedCalendarDate = entry.date;
     calendarCursor = startOfMonth(parseISODate(entry.date));
@@ -1104,50 +1284,176 @@
       : 'Przygotowano wpis „Pominięto”. Naciśnij „Zapisz”, aby potwierdzić.');
   }
 
+  function useSuggestedPlace() {
+    const reference = dateTimeFromEntry(quickDraft) || new Date();
+    const suggestion = getSuggestedPlace(reference);
+    quickDraft.side = suggestion.side;
+    quickDraft.site = suggestion.site;
+    quickDraft.status = 'given';
+    if (!quickDraft.unit) quickDraft.unit = data.settings.unit;
+    if (!quickDraft.dose) quickDraft.dose = data.settings.defaultDose;
+    quickDraftTouched = true;
+    lastRecognizedText = formatPlace(suggestion.side, suggestion.site);
+    renderToday();
+    el['save-button'].focus();
+  }
+
+  function createAmpouleRecord({ number, startDate, volumeMl, doseMl, status = 'paused' }) {
+    return {
+      id: `ampoule-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      number: normalizeAmpouleNumber(number),
+      startDate: isValidIsoDate(startDate) ? startDate : localDateISO(),
+      volumeMl: normalizePositiveDecimal(volumeMl) || DEFAULT_AMPOULE_VOLUME_ML,
+      doseMl: normalizePositiveDecimal(doseMl) || '1',
+      status: ALLOWED_AMPOULE_STATUSES.has(status) ? status : 'paused',
+      createdAt: new Date().toISOString(),
+      updatedAt: ''
+    };
+  }
+
+  function getAmpouleById(id) {
+    return data.ampoules.find((ampoule) => ampoule.id === id) || null;
+  }
+
+  function getActiveAmpoule() {
+    const ampoule = getAmpouleById(data.activeAmpouleId);
+    return ampoule && ampoule.status !== 'finished' ? ampoule : null;
+  }
+
+  function getEntriesForAmpoule(ampouleId) {
+    return getEntriesAscending().filter((entry) => entry.ampouleId === ampouleId);
+  }
+
+  function getAmpouleRemainingMl(ampouleId) {
+    const ampoule = getAmpouleById(ampouleId);
+    if (!ampoule) return 0;
+    const doseMl = decimalToNumber(ampoule.doseMl);
+    const used = getEntriesForAmpoule(ampouleId)
+      .filter((entry) => entry.status === 'given')
+      .reduce((sum, entry) => sum + getEntryAmpouleDoseMl(entry, doseMl), 0);
+    return Math.max(0, decimalToNumber(ampoule.volumeMl) - used);
+  }
+
+  function getAmpouleOpenDays(ampoule) {
+    if (!ampoule?.startDate || !isValidIsoDate(ampoule.startDate)) return 0;
+    const start = parseISODate(ampoule.startDate);
+    const today = parseISODate(localDateISO());
+    return Math.max(1, Math.floor((today.getTime() - start.getTime()) / 86400000) + 1);
+  }
+
+  function isAmpouleOpenTooLong(ampoule) {
+    const limit = Number(data.settings.ampouleMaxOpenDays) || 0;
+    return Boolean(limit && getAmpouleOpenDays(ampoule) > limit);
+  }
+
+  function getOpenPausedAmpoules() {
+    return data.ampoules.filter((ampoule) => ampoule.id !== data.activeAmpouleId && getAmpouleRemainingMl(ampoule.id) > 0.000001);
+  }
+
+  function nextAmpouleNumber(incrementExisting = true) {
+    if (!data.ampoules.length) return normalizeAmpouleNumber(data.settings.ampouleStartNumber);
+    const highest = Math.max(...data.ampoules.map((ampoule) => normalizeAmpouleNumber(ampoule.number)));
+    return incrementExisting ? highest + 1 : highest;
+  }
+
+  function reconcileAmpouleStatuses() {
+    data.ampoules.forEach((ampoule) => {
+      if (getAmpouleRemainingMl(ampoule.id) <= 0.000001) {
+        ampoule.status = 'finished';
+        if (data.activeAmpouleId === ampoule.id) data.activeAmpouleId = '';
+      } else if (data.activeAmpouleId === ampoule.id) {
+        ampoule.status = 'active';
+      } else if (ampoule.status === 'active' || ampoule.status === 'finished') {
+        ampoule.status = 'paused';
+      }
+    });
+  }
+
+  function ensureActiveAmpouleForDate(date) {
+    const active = getActiveAmpoule();
+    if (active) return active.id;
+    if (getOpenPausedAmpoules().length) return null;
+    const volumeMl = decimalToNumber(data.settings.ampouleVolumeMl);
+    const doseMl = getConfiguredAmpouleDoseMl();
+    if (!volumeMl || !doseMl) return '';
+    const ampoule = createAmpouleRecord({
+      number: data.ampoules.length ? nextAmpouleNumber(true) : data.settings.ampouleStartNumber,
+      startDate: data.ampoules.length ? date : (data.settings.ampouleStartDate || date),
+      volumeMl,
+      doseMl,
+      status: 'active'
+    });
+    data.ampoules.push(ampoule);
+    data.activeAmpouleId = ampoule.id;
+    return ampoule.id;
+  }
+
   function getAmpouleInfo() {
     const today = localDateISO();
     const todayEntry = getEntryForDate(today);
-    const timeline = buildAmpouleTimeline({ includePlannedToday: todayEntry?.status !== 'skipped' });
+    const timeline = buildAmpouleTimeline({ includePlannedToday: !todayEntry });
 
     if (!timeline.configured) {
       return {
         configured: false,
         reason: timeline.reason,
-        volumeMl: timeline.volumeMl,
-        doseMl: timeline.doseMl,
-        startDate: timeline.startDate
+        volumeMl: timeline.volumeMl || decimalToNumber(data.settings.ampouleVolumeMl),
+        doseMl: timeline.doseMl || getConfiguredAmpouleDoseMl(),
+        startDate: timeline.startDate || data.settings.ampouleStartDate,
+        pausedCount: getOpenPausedAmpoules().length
       };
     }
 
-    const todayRow = [...timeline.rows].reverse().find((row) => row.entry.date === today);
-    const latestRow = timeline.rows[timeline.rows.length - 1] || null;
-    const referenceRow = todayRow || latestRow;
+    const active = timeline.activeAmpoule;
+    const activeRows = timeline.rows.filter((row) => row.ampouleId === active.id);
+    const todayRow = [...activeRows].reverse().find((row) => row.entry.date === today);
+    const latestRow = activeRows[activeRows.length - 1] || null;
     const remainingBeforeToday = todayRow ? todayRow.remainingBefore : timeline.remainingMl;
     const remainingAfterToday = todayRow ? todayRow.remainingAfter : timeline.remainingMl;
     const todayDoseMl = todayRow ? todayRow.doseMl : 0;
-    const approximateDosesLeftAfterToday = Math.floor((remainingAfterToday + 0.000001) / timeline.doseMl);
+    const approximateDosesLeftAfterToday = Math.floor((remainingAfterToday + 0.000001) / decimalToNumber(active.doseMl));
 
     return {
       configured: true,
       reason: '',
-      startDate: timeline.startDate,
-      volumeMl: timeline.volumeMl,
-      doseMl: timeline.doseMl,
-      usedBeforeToday: Math.max(0, timeline.volumeMl - remainingBeforeToday),
+      startDate: active.startDate,
+      volumeMl: decimalToNumber(active.volumeMl),
+      doseMl: decimalToNumber(active.doseMl),
+      usedBeforeToday: Math.max(0, decimalToNumber(active.volumeMl) - remainingBeforeToday),
       remainingBeforeToday,
       remainingAfterToday,
-      ampouleNumber: referenceRow?.ampouleNumber ?? timeline.ampouleNumber,
-      ampouleStartDate: referenceRow?.ampouleStartDate || timeline.ampouleStartDate,
-      nextAmpouleStartDate: todayRow?.nextAmpouleStartDate || timeline.nextAmpouleStartDate || '',
+      ampouleNumber: active.number,
+      ampouleStartDate: active.startDate,
+      nextAmpouleStartDate: todayRow?.nextAmpouleStartDate || '',
       todayIsLast: Boolean(todayRow?.isLastDose),
       todayStartsNewAmpoule: Boolean(todayRow?.startsNewAmpoule),
       todayEntryStatus: todayEntry?.status || '',
       todayDoseMl,
-      approximateDosesLeftAfterToday
+      approximateDosesLeftAfterToday,
+      pausedCount: getOpenPausedAmpoules().length,
+      openDays: getAmpouleOpenDays(active),
+      maxOpenDays: Number(data.settings.ampouleMaxOpenDays) || 0,
+      latestRow
     };
   }
 
   function ampouleSummary(info) {
+    if (!info.configured && info.reason === 'paused') {
+      return {
+        level: 'warning',
+        short: 'Wybierz odłożoną ampułkę',
+        title: 'Brak aktywnej ampułki',
+        text: `Masz ${info.pausedCount} ${plural(info.pausedCount, 'odłożoną ampułkę', 'odłożone ampułki', 'odłożonych ampułek')}. W ustawieniach wybierz „Wznów” albo rozpocznij nową.`
+      };
+    }
+    if (!info.configured && info.reason === 'finished') {
+      return {
+        level: 'warning',
+        short: 'Rozpocznij nową ampułkę',
+        title: 'Poprzednia ampułka została zużyta',
+        text: 'Przy następnym zapisanym podaniu aplikacja może rozpocząć kolejną ampułkę albo możesz zrobić to ręcznie w ustawieniach.'
+      };
+    }
     if (!info.configured && info.reason === 'start') {
       return {
         level: 'warning',
@@ -1161,16 +1467,25 @@
         level: 'warning',
         short: 'Brak dawki w ml',
         title: 'Ampułka: brak dawki w ml',
-        text: 'Aby liczyć zużycie ampułki 10 ml, ustaw zużycie na jedno podanie w ml albo wybierz jednostkę ml.'
+        text: 'Aby liczyć zużycie ampułki, ustaw zużycie na jedno podanie w ml albo wybierz jednostkę ml.'
+      };
+    }
+    if (info.maxOpenDays && info.openDays > info.maxOpenDays) {
+      return {
+        level: 'danger',
+        short: `Ampułka ${info.ampouleNumber}: przekroczony limit otwarcia`,
+        title: `Ampułka ${info.ampouleNumber}: sprawdź czas od otwarcia`,
+        text: `Ampułka jest otwarta ${info.openDays} ${plural(info.openDays, 'dzień', 'dni', 'dni')}, a ustawiony limit wynosi ${info.maxOpenDays} dni. Aplikacja nie ocenia przydatności leku — sprawdź zalecenia producenta lub lekarza.`
       };
     }
     if (info.todayIsLast) {
       const prefix = info.todayEntryStatus === 'given' ? 'Dzisiejszy wpis był' : 'Dzisiaj jest';
+      const pausedText = info.pausedCount ? ' Po jej zużyciu możesz wznowić odłożoną ampułkę.' : '';
       return {
         level: 'danger',
         short: `Ampułka ${info.ampouleNumber}: ostatni zastrzyk`,
         title: `Ampułka ${info.ampouleNumber}: ostatni zastrzyk`,
-        text: `${prefix} ostatnim zastrzykiem z ampułki ${info.ampouleNumber}. Następna ampułka zacznie się przy kolejnym podaniu, planowo ${formatDateShort(info.nextAmpouleStartDate)}.`
+        text: `${prefix} ostatnim zastrzykiem z ampułki ${info.ampouleNumber}.${pausedText}`
       };
     }
     if (info.todayStartsNewAmpoule) {
@@ -1181,17 +1496,21 @@
         text: `Ta ampułka zaczyna się dzisiaj. Po dzisiejszej dawce zostanie około ${formatMl(info.remainingAfterToday)} ml.`
       };
     }
+    const pausedText = info.pausedCount ? ` Odłożonych ampułek: ${info.pausedCount}.` : '';
     return {
       level: 'ok',
       short: `Ampułka ${info.ampouleNumber}: zostanie ${formatMl(info.remainingAfterToday)} ml`,
       title: `Ampułka ${info.ampouleNumber}`,
-      text: `Start tej ampułki: ${formatDateShort(info.ampouleStartDate)}. Po dzisiejszej dawce zostanie około ${formatMl(info.remainingAfterToday)} ml, czyli około ${info.approximateDosesLeftAfterToday} kolejnych pełnych podań.`
+      text: `Start tej ampułki: ${formatDateShort(info.ampouleStartDate)}. Po dzisiejszej dawce zostanie około ${formatMl(info.remainingAfterToday)} ml, czyli około ${info.approximateDosesLeftAfterToday} kolejnych pełnych podań.${pausedText}`
     };
   }
 
   function ampouleNotificationText(info) {
     if (!info.configured) return '';
-    if (info.todayIsLast) return `Dzisiaj jest ostatni zastrzyk z tej ampułki. Nowa ampułka zacznie się planowo ${formatDateShort(info.nextAmpouleStartDate)}.`;
+    if (info.maxOpenDays && info.openDays > info.maxOpenDays) return `Ampułka jest otwarta ${info.openDays} dni i przekroczyła ustawiony limit ${info.maxOpenDays} dni.`;
+    if (info.todayIsLast) return info.pausedCount
+      ? 'Dzisiaj jest ostatni zastrzyk z tej ampułki. Potem możesz wznowić odłożoną ampułkę.'
+      : 'Dzisiaj jest ostatni zastrzyk z tej ampułki.';
     if (info.todayStartsNewAmpoule) return `Ta ampułka zaczyna się dzisiaj. Po dzisiejszej dawce zostanie około ${formatMl(info.remainingAfterToday)} ml.`;
     return `Po dzisiejszej dawce zostanie około ${formatMl(info.remainingAfterToday)} ml w ampułce.`;
   }
@@ -1217,78 +1536,78 @@
   }
 
   function buildAmpouleTimeline({ includePlannedToday = false } = {}) {
-    const startDate = data.settings.ampouleStartDate || '';
-    const volumeMl = decimalToNumber(data.settings.ampouleVolumeMl) || decimalToNumber(DEFAULT_AMPOULE_VOLUME_ML);
-    const configuredDoseMl = getConfiguredAmpouleDoseMl();
-
-    if (!startDate || !isValidIsoDate(startDate)) {
-      return { configured: false, reason: 'start', startDate: '', volumeMl, doseMl: configuredDoseMl, rows: [] };
-    }
-    if (!configuredDoseMl) {
-      return { configured: false, reason: 'dose', startDate, volumeMl, doseMl: 0, rows: [] };
-    }
-
-    const today = localDateISO();
-    const sourceEntries = getEntriesAscending().filter((entry) => entry.date >= startDate);
-    const hasTodayEntry = sourceEntries.some((entry) => entry.date === today);
-    const timelineEntries = includePlannedToday && !hasTodayEntry
-      ? [...sourceEntries, createDefaultDraft({ id: 'planned-today', date: today, time: data.settings.defaultTime, status: 'given' })]
-      : sourceEntries;
-
-    let ampouleNumber = normalizeAmpouleNumber(data.settings.ampouleStartNumber);
-    let ampouleStartDate = startDate;
-    let remainingMl = volumeMl;
-    let nextAmpouleStartDate = '';
     const rows = [];
+    const today = localDateISO();
+    const activeAmpoule = getActiveAmpoule();
 
-    timelineEntries
-      .filter((entry) => entry.date >= startDate)
-      .sort((a, b) => ampouleSortKey(a).localeCompare(ampouleSortKey(b)))
-      .forEach((entry) => {
-        const isGiven = entry.status === 'given';
-        const doseMl = isGiven ? getEntryAmpouleDoseMl(entry, configuredDoseMl) : 0;
-        let startsNewAmpoule = false;
-
-        if (isGiven && remainingMl <= 0.000001) {
-          ampouleNumber += 1;
-          ampouleStartDate = entry.date;
-          remainingMl = volumeMl;
-          startsNewAmpoule = true;
-          nextAmpouleStartDate = '';
+    data.ampoules
+      .slice()
+      .sort((a, b) => a.number - b.number || a.startDate.localeCompare(b.startDate))
+      .forEach((ampoule) => {
+        const volumeMl = decimalToNumber(ampoule.volumeMl);
+        const doseMl = decimalToNumber(ampoule.doseMl);
+        let remainingMl = volumeMl;
+        let givenCount = 0;
+        const ampouleEntries = getEntriesForAmpoule(ampoule.id);
+        const hasTodayEntry = ampouleEntries.some((entry) => entry.date === today);
+        if (includePlannedToday && activeAmpoule?.id === ampoule.id && !hasTodayEntry) {
+          ampouleEntries.push(createDefaultDraft({
+            id: 'planned-today',
+            date: today,
+            time: data.settings.defaultTime,
+            status: 'given',
+            ampouleId: ampoule.id
+          }));
         }
-
-        const remainingBefore = remainingMl;
-        const remainingAfter = isGiven ? Math.max(0, remainingBefore - doseMl) : remainingBefore;
-        const isLastDose = isGiven && doseMl > 0 && doseMl >= remainingBefore - 0.000001;
-        if (isLastDose) nextAmpouleStartDate = addDaysISO(entry.date, 1);
-
-        rows.push({
-          entry,
-          planned: entry.id === 'planned-today',
-          ampouleNumber,
-          ampouleStartDate,
-          doseMl,
-          remainingBefore,
-          remainingAfter,
-          startsNewAmpoule,
-          isLastDose,
-          nextAmpouleStartDate
+        ampouleEntries.sort((a, b) => ampouleSortKey(a).localeCompare(ampouleSortKey(b))).forEach((entry) => {
+          const isGiven = entry.status === 'given';
+          const entryDoseMl = isGiven ? getEntryAmpouleDoseMl(entry, doseMl) : 0;
+          const remainingBefore = remainingMl;
+          const remainingAfter = isGiven ? Math.max(0, remainingBefore - entryDoseMl) : remainingBefore;
+          const startsNewAmpoule = isGiven && givenCount === 0;
+          const isLastDose = isGiven && entryDoseMl > 0 && entryDoseMl >= remainingBefore - 0.000001;
+          if (isGiven) givenCount += 1;
+          rows.push({
+            entry,
+            planned: entry.id === 'planned-today',
+            ampouleId: ampoule.id,
+            ampouleNumber: ampoule.number,
+            ampouleStartDate: ampoule.startDate,
+            doseMl: entryDoseMl,
+            remainingBefore,
+            remainingAfter,
+            startsNewAmpoule,
+            isLastDose,
+            nextAmpouleStartDate: isLastDose ? addDaysISO(entry.date, 1) : ''
+          });
+          remainingMl = remainingAfter;
         });
-
-        remainingMl = remainingAfter;
       });
+
+    if (!activeAmpoule) {
+      const pausedCount = getOpenPausedAmpoules().length;
+      const configuredDoseMl = getConfiguredAmpouleDoseMl();
+      return {
+        configured: false,
+        reason: pausedCount ? 'paused' : (data.ampoules.length ? 'finished' : (!data.settings.ampouleStartDate ? 'start' : (!configuredDoseMl ? 'dose' : 'finished'))),
+        rows,
+        activeAmpoule: null,
+        remainingMl: 0,
+        volumeMl: decimalToNumber(data.settings.ampouleVolumeMl),
+        doseMl: configuredDoseMl,
+        startDate: data.settings.ampouleStartDate
+      };
+    }
 
     return {
       configured: true,
       reason: '',
-      startDate,
-      volumeMl,
-      doseMl: configuredDoseMl,
       rows,
-      ampouleNumber,
-      ampouleStartDate,
-      remainingMl,
-      nextAmpouleStartDate
+      activeAmpoule,
+      remainingMl: getAmpouleRemainingMl(activeAmpoule.id),
+      volumeMl: decimalToNumber(activeAmpoule.volumeMl),
+      doseMl: decimalToNumber(activeAmpoule.doseMl),
+      startDate: activeAmpoule.startDate
     };
   }
 
@@ -1373,6 +1692,7 @@
     if (!entry) return;
     if (!window.confirm(`Usunąć wpis z ${formatDateShort(entry.date)}?`)) return;
     data.entries = data.entries.filter((item) => item.id !== id);
+    reconcileAmpouleStatuses();
     if (!persistData()) return;
     if (closeDialogAfter) closeEntryDialog();
     resetQuickDraftForToday();
@@ -1390,12 +1710,17 @@
     const ampouleVolume = normalizePositiveDecimal(el['ampoule-volume'].value) || DEFAULT_AMPOULE_VOLUME_ML;
     const ampouleDoseMl = normalizeOptionalPositiveDecimal(el['ampoule-dose-ml'].value);
     const ampouleStartDate = el['ampoule-start-date'].value;
+    const ampouleMaxOpenDays = normalizeOptionalDayLimit(el['ampoule-max-open-days'].value);
     if (ampouleStartDate && !isValidIsoDate(ampouleStartDate)) {
       showToast('Podaj prawidłową datę rozpoczęcia ampułki.', 'error');
       return;
     }
     if (el['ampoule-dose-ml'].value.trim() && !ampouleDoseMl) {
       showToast('Podaj prawidłową wartość ml na jedno podanie.', 'error');
+      return;
+    }
+    if (el['ampoule-max-open-days'].value.trim() && !ampouleMaxOpenDays) {
+      showToast('Podaj prawidłowy limit dni od 1 do 365.', 'error');
       return;
     }
 
@@ -1406,6 +1731,28 @@
     data.settings.ampouleStartNumber = ampouleStartNumber;
     data.settings.ampouleVolumeMl = ampouleVolume;
     data.settings.ampouleDoseMl = ampouleDoseMl;
+    data.settings.ampouleMaxOpenDays = ampouleMaxOpenDays;
+
+    const configuredDoseMl = getConfiguredAmpouleDoseMl();
+    const active = getActiveAmpoule();
+    if (active && configuredDoseMl) {
+      active.number = ampouleStartNumber;
+      active.startDate = ampouleStartDate || active.startDate;
+      active.volumeMl = ampouleVolume;
+      active.doseMl = normalizePositiveDecimal(configuredDoseMl);
+      active.updatedAt = new Date().toISOString();
+    } else if (!data.ampoules.length && ampouleStartDate && configuredDoseMl) {
+      const ampoule = createAmpouleRecord({
+        number: ampouleStartNumber,
+        startDate: ampouleStartDate,
+        volumeMl: ampouleVolume,
+        doseMl: configuredDoseMl,
+        status: 'active'
+      });
+      data.ampoules.push(ampoule);
+      data.activeAmpouleId = ampoule.id;
+    }
+    reconcileAmpouleStatuses();
     if (!persistData()) return;
     if (!quickDraftTouched && !quickDraft.id) resetQuickDraftForToday();
     renderAll();
@@ -1445,11 +1792,9 @@
   function getAmpouleRowsByEntryId() {
     const timeline = buildAmpouleTimeline({ includePlannedToday: false });
     const rowsById = new Map();
-    if (timeline.configured) {
-      timeline.rows.forEach((row) => {
-        if (row.entry?.id) rowsById.set(row.entry.id, row);
-      });
-    }
+    timeline.rows.forEach((row) => {
+      if (row.entry?.id && !row.planned) rowsById.set(row.entry.id, row);
+    });
     return { timeline, rowsById };
   }
 
@@ -1488,6 +1833,8 @@
 
   function ampouleReportSummary(info) {
     if (!info.configured) {
+      if (info.reason === 'paused') return { number: '—', text: 'brak aktywnej ampułki; dostępna jest odłożona ampułka do wznowienia' };
+      if (info.reason === 'finished') return { number: '—', text: 'poprzednia ampułka została zużyta' };
       return { number: '—', text: info.reason === 'dose' ? 'brak dawki w ml do obliczeń' : 'brak daty startu ampułki' };
     }
     if (info.todayIsLast) {
@@ -1770,26 +2117,6 @@
     showToast('Pobrano historię CSV.', 'success');
   }
 
-  function openImportFilePicker() {
-    if (!el['import-file']) {
-      showToast('Nie znaleziono pola importu pliku.', 'error');
-      return;
-    }
-    el['import-file'].value = '';
-    try {
-      el['import-file'].click();
-    } catch (error) {
-      console.error('Nie udało się otworzyć wyboru pliku:', error);
-      showToast('Nie udało się otworzyć wyboru pliku. Spróbuj z przeglądarki zamiast skrótu PWA.', 'error', 7000);
-    }
-  }
-
-  function handleImportKeyboard(event) {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    openImportFilePicker();
-  }
-
   async function importJson(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -1810,12 +2137,9 @@
       }
       if (!window.confirm(`Import zawiera ${unique.entries.length} ${plural(unique.entries.length, 'wpis', 'wpisy', 'wpisów')}. Zastąpić obecne dane?`)) return;
       const previousData = data;
-      data = {
-        version: 5,
-        settings: sanitizeSettings(imported.settings),
-        meta: { ...sanitizeMeta(imported.meta), onboardingCompleted: true },
-        entries: unique.entries
-      };
+      const normalized = normalizeStoredData({ ...imported, entries: unique.entries });
+      data = normalized.data;
+      data.meta.onboardingCompleted = true;
       if (!persistData()) {
         data = previousData;
         return;
@@ -1837,6 +2161,7 @@
     if (!window.confirm('Usunąć wszystkie wpisy? Tej operacji nie można cofnąć.')) return;
     const previousEntries = data.entries;
     data.entries = [];
+    reconcileAmpouleStatuses();
     if (!persistData()) {
       data.entries = previousEntries;
       return;
@@ -2423,9 +2748,13 @@
       const response = await fetch('./app-version.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Brak pliku wersji');
       const version = await response.json();
+      const shortVersion = String(version.version || '').split(' - ')[0] || '2.0';
       el['version-label'].textContent = `Wersja ${version.version}`;
+      document.querySelectorAll('.brand-version').forEach((label) => { label.textContent = `v${shortVersion}`; });
+      document.title = `Dzienniczek v${shortVersion}`;
     } catch (error) {
-      el['version-label'].textContent = 'Wersja 1.12 - 0607260810';
+      el['version-label'].textContent = 'Wersja 2.0';
+      document.querySelectorAll('.brand-version').forEach((label) => { label.textContent = 'v2.0'; });
     }
   }
 
@@ -2505,6 +2834,13 @@
   function normalizeAmpouleNumber(value) {
     const number = Number.parseInt(String(value ?? '').trim(), 10);
     return Number.isFinite(number) && number >= 1 && number <= 999 ? number : 1;
+  }
+
+  function normalizeOptionalDayLimit(value) {
+    const text = String(value ?? '').trim();
+    if (!text) return '';
+    const number = Number.parseInt(text, 10);
+    return Number.isFinite(number) && number >= 1 && number <= 365 ? String(number) : '';
   }
 
   function normalizePositiveDecimal(value) {

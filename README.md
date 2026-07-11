@@ -1,14 +1,14 @@
 # Dzienniczek hormonu wzrostu
 
-Wersja: **1.12 - 0607260810**
+Wersja: **2.0 - 1107260833**
 
 Aplikacja do zapisywania podań hormonu wzrostu na telefonie i komputerze.
 
 ## Najważniejsze funkcje
 
 - dokładnie jeden wpis dziennie — podanie albo pominięcie dawki,
-- przejrzysty ekran główny z trzema najważniejszymi informacjami: status, miejsce, ampułka,
-- szybki zapis daty, aktualnej godziny, dawki i miejsca wkłucia,
+- główna karta „Co teraz zrobić” z automatyczną propozycją najbliższego działania,
+- szybki zapis daty, godziny, dawki i miejsca wkłucia,
 - obsługa głosowa po polsku,
 - polecenia głosowe można podawać etapami, np. najpierw „wczoraj”, potem „lewy brzuch”,
 - brak daty w poleceniu nie nadpisuje wcześniej wybranej daty,
@@ -17,9 +17,10 @@ Aplikacja do zapisywania podań hormonu wzrostu na telefonie i komputerze.
 - automatyczne odświeżenie daty po północy i po powrocie do aplikacji,
 - przypomnienie systemowe z proponowanym miejscem wkłucia, dawką i stanem ampułki,
 - licznik ampułki liczony automatycznie po kolejnych podaniach, bez zużycia przy dawkach pominiętych,
-- automatyczne rozpoczęcie kolejnej ampułki przy następnym podaniu po zakończeniu poprzedniej,
+- możliwość odłożenia rozpoczętej ampułki, rozpoczęcia nowej i późniejszego wznowienia poprzedniej,
+- automatyczne rozpoczęcie kolejnej ampułki przy następnym podaniu, gdy nie ma odłożonej ampułki,
 - numer aktualnej ampułki i data jej startu widoczne w aplikacji oraz w raportach PDF/Word/CSV,
-- ustawienia zgód dostępne bez blokowania pierwszego uruchomienia,
+- ekran zgód przy pierwszym uruchomieniu,
 - raport PDF przez systemowe okno drukowania,
 - prawidłowy dokument Microsoft Word `.docx`,
 - eksport CSV i pełnej kopii JSON,
@@ -44,11 +45,11 @@ Aplikacja nie pozwala utworzyć dwóch wpisów z tą samą datą. Jeśli wpis dl
 
 ## Ampułka 10 ml
 
-W ustawieniach należy wskazać datę rozpoczęcia ampułki oraz jej numer. Aplikacja liczy kolejne ampułki po rzeczywistych podaniach. Jeśli poprzednia ampułka została zakończona, następna zacznie się automatycznie przy kolejnym podaniu. Pominięta dawka nie zużywa ampułki i nie rozpoczyna nowej.
+W ustawieniach należy wskazać datę rozpoczęcia ampułki oraz jej numer. Aplikacja liczy zużycie każdej ampułki oddzielnie po rzeczywistych podaniach. Aktywną ampułkę można odłożyć, rozpocząć nową, a później wznowić odłożoną z zachowaniem pozostałej ilości. Jeżeli nie ma odłożonej ampułki, kolejna może rozpocząć się automatycznie przy następnym podaniu. Pominięta dawka nie zużywa ampułki.
 
 Zużycie ampułki jest liczone na podstawie jej pojemności i dawki zużywanej w ml. Jeśli domyślna jednostka dawki to `ml`, używana jest dawka domyślna. Przy jednostkach `mg`, `IU` albo `j.m.` trzeba wpisać osobno zużycie w ml, bo aplikacja nie przelicza medycznie mg/IU na ml.
 
-Na ekranie głównym pojawia się status ampułki. Gdy dzisiejsza dawka jest ostatnia z bieżącej ampułki, aplikacja pokazuje komunikat i dopisuje tę informację do powiadomienia.
+Na ekranie głównym pojawia się status ampułki. Gdy dzisiejsza dawka jest ostatnia z bieżącej ampułki, aplikacja pokazuje komunikat i dopisuje tę informację do powiadomienia. Można też opcjonalnie ustawić własny maksymalny czas od otwarcia; po jego przekroczeniu aplikacja ostrzega, ale nie ocenia medycznej przydatności leku.
 
 ## Przypomnienia
 
@@ -74,8 +75,8 @@ Przypomnienie zależy od ustawień telefonu i przeglądarki. Dla pewności nie n
 |---|---|
 | `Alt + 1` | Dzisiaj |
 | `Alt + 2` | Kalendarz |
-| `Alt + 3` | Raporty |
-| `Alt + 4` | Ustawienia |
+| `Alt + 3` | Historia |
+| `Alt + 4` | Więcej |
 | `Alt + M` | Mikrofon |
 | `Alt + N` | Dodaj lub edytuj dzisiejszy wpis |
 | `Alt + P` | Raport PDF |
@@ -145,29 +146,12 @@ Nie pytają o opis commita. Przed wysłaniem wykonują kontrolę projektu. Skryp
 - Historia na telefonie układa się jak lista kart, bez poziomego przewijania tabeli.
 
 
-## Zmiany w wersji 1.10 - 0607260700
+## Zmiany w wersji 2.0 - 1107260833
 
-- Dodano wyraźny pasek najważniejszych informacji na ekranie głównym: status dzisiejszego wpisu, miejsce oraz ampułka.
-- Zmieniono nazwę głównego przycisku na „Wstaw propozycję”, żeby było jasne, że wpis nie jest jeszcze zapisany.
-- Nowe wpisy dla dzisiejszej daty domyślnie dostają aktualną godzinę, a nie stałe 20:00.
-- Ręczne dodawanie wpisu jest prostsze: formularz wstawia proponowane miejsce, ma przycisk „Godzina teraz” i krótki wybór miejsca.
-- Kalendarz otwiera dodawanie/edycję dla wybranego dnia, a nie zawsze dla dzisiaj.
-- Uporządkowano tekst zgód aplikacji i poprawiono zapasowy numer wersji.
-
-
-## Zmiany w wersji 1.11 - 0607260740
-
-- poprawiono import kopii JSON na telefonach i w trybie PWA: przycisk importu jest teraz etykietą pola pliku, więc systemowy wybór pliku otwiera się bezpośrednio po dotknięciu,
-- zachowano obsługę klawiatury dla importu przez Enter lub Spację,
-- doprecyzowano, że data rozpoczęcia ampułki jest zapisywana w lokalnych danych aplikacji jako `settings.ampouleStartDate`.
-
-
-## Zmiany w wersji 1.12 - 0607260810
-
-- poprawiono obsługę przycisków tak, aby pojedynczy błąd JavaScript nie blokował reszty interfejsu,
-- przywrócono import JSON jako zwykły przycisk z bezpiecznym otwieraniem wyboru pliku,
-- dodano szybkie przyciski wyboru miejsca w ręcznym wpisie: lewy/prawy brzuch oraz lewe/prawe udo,
-- uporządkowano nazwy w menu: „Raporty” i „Ustawienia”,
-- zmieniono ikonę aplikacji na polski skrót „HW”,
-- ikony są pełnotłowe, bez przezroczystych/białych obwódek na Androidzie,
-- podniesiono cache service workera do wersji 1.12 i dodano pobieranie świeżych plików przy aktualizacji.
+- Dodano obsługę kilku rozpoczętych ampułek.
+- Aktywną ampułkę można odłożyć bez utraty pozostałych dawek.
+- Można rozpocząć nową ampułkę, a później wznowić poprzednią.
+- Każdy wpis jest przypisywany do konkretnej ampułki.
+- Dotychczasowe dane z wersji 1.9 są automatycznie przenoszone do nowego mechanizmu.
+- Numer wersji jest wyświetlany bezpośrednio przy nazwie „Dzienniczek”.
+- Dodano opcjonalny, ustawiany przez użytkownika limit dni od otwarcia ampułki.

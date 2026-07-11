@@ -73,6 +73,10 @@ required_logic = [
     "createDocxBlob",
     ".docx",
     "scheduleMidnightRefresh",
+    "startNewAmpoule",
+    "resumeAmpoule",
+    "activeAmpouleId",
+    "ampoule-max-open-days",
 ]
 for token in required_logic:
     if token not in app:
