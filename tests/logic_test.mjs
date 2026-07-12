@@ -157,7 +157,8 @@ try {
   ]);
   const report = t.buildReportBody();
   assert(report.indexOf('14.06.2026') < report.indexOf('16.06.2026'), 'Raport nie sortuje wpisów od najstarszych do najnowszych.');
-  assert(report.includes('Start ampułki'), 'Raport nie zawiera kolumny startu ampułki.');
+  assert(report.includes('Data podania'), 'Raport nie zawiera kolumny daty podania.');
+  assert(!report.includes('Start ampułki'), 'Raport nadal zawiera kolumnę startu ampułki.');
 
   t.setEntries([entry('entry-docx', '2026-06-15T21:00:00.000Z')]);
   const docx = new Uint8Array(await t.createDocxBlob().arrayBuffer());

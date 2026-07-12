@@ -1,6 +1,6 @@
 # Dzienniczek hormonu wzrostu
 
-Wersja: **2.1 - 1107260923**
+Wersja: **2.1 - 1107262219**
 
 Aplikacja do zapisywania podań hormonu wzrostu na telefonie i komputerze.
 
@@ -169,3 +169,10 @@ Nie pytają o opis commita. Przed wysłaniem wykonują kontrolę projektu. Skryp
 - Eksport PDF zapisuje plik bez uruchamiania okna drukowania.
 - Oddzielono eksport raportów od zapisu i przywracania kopii JSON.
 - Zachowano jasny motyw, dotychczasową strukturę danych i zawartość raportów.
+
+
+## Poprawka wersji 2.1 - 1107262219
+
+- W raportach przeniesiono datę podania w miejsce kolumny „Start ampułki”.
+- Usunięto pierwszą, powielającą datę kolumnę, aby tabela była węższa i czytelniejsza na telefonie.
+- Zmianę zastosowano w podglądzie, wydruku, PDF, Wordzie i CSV.

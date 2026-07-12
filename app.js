@@ -1913,13 +1913,12 @@
       const ampouleRow = rowsById.get(entry.id);
       return `
       <tr>
-        <td>${escapeHtml(formatDateShort(entry.date))}</td>
         <td>${escapeHtml(entry.time || '—')}</td>
         <td>${entry.status === 'given' ? `${escapeHtml(formatDose(entry.dose))} ${escapeHtml(entry.unit)}` : '—'}</td>
         <td>${entry.status === 'given' ? escapeHtml(formatPlace(entry.side, entry.site)) : '—'}</td>
         <td>${entry.status === 'given' ? 'Podano' : 'Pominięto'}</td>
         <td>${escapeHtml(formatReportAmpouleCell(ampouleRow))}</td>
-        <td>${ampouleRow ? escapeHtml(formatDateShort(ampouleRow.ampouleStartDate)) : '—'}</td>
+        <td>${escapeHtml(formatDateShort(entry.date))}</td>
         <td>${escapeHtml(formatReportRemainingCell(ampouleRow))}</td>
         <td>${entry.note ? escapeHtml(entry.note) : '—'}</td>
       </tr>`;
@@ -1972,8 +1971,8 @@
         <div><strong>${escapeHtml(ampouleReport.number)}</strong><span>${escapeHtml(ampouleReport.text)}</span></div>
       </div>
       <table>
-        <thead><tr><th>Data</th><th>Godzina</th><th>Dawka</th><th>Miejsce</th><th>Status</th><th>Ampułka</th><th>Start ampułki</th><th>Pozostało po wpisie</th><th>Uwagi</th></tr></thead>
-        <tbody>${buildReportTableRows() || '<tr><td colspan="9">Brak wpisów.</td></tr>'}</tbody>
+        <thead><tr><th>Godzina</th><th>Dawka</th><th>Miejsce</th><th>Status</th><th>Ampułka</th><th>Data podania</th><th>Pozostało po wpisie</th><th>Uwagi</th></tr></thead>
+        <tbody>${buildReportTableRows() || '<tr><td colspan="8">Brak wpisów.</td></tr>'}</tbody>
       </table>
       <p class="footer">Aplikacja nie dobiera dawki i nie zastępuje zaleceń lekarza.</p>`;
   }
@@ -2036,13 +2035,12 @@
     return getEntriesAscending().map((entry) => {
       const ampouleRow = rowsById.get(entry.id);
       return [
-        formatDateShort(entry.date),
         entry.time || '—',
         entry.status === 'given' ? `${formatDose(entry.dose)} ${entry.unit}` : '—',
         entry.status === 'given' ? formatPlace(entry.side, entry.site) : '—',
         entry.status === 'given' ? 'Podano' : 'Pominięto',
         formatReportAmpouleCell(ampouleRow),
-        ampouleRow ? formatDateShort(ampouleRow.ampouleStartDate) : '—',
+        formatDateShort(entry.date),
         formatReportRemainingCell(ampouleRow),
         entry.note || '—'
       ];
@@ -2054,8 +2052,8 @@
     const height = 1123;
     const margin = 58;
     const tableWidth = width - margin * 2;
-    const columns = [122, 80, 112, 175, 105, 105, 135, 165, tableWidth - 999];
-    const headers = ['Data', 'Godzina', 'Dawka', 'Miejsce', 'Status', 'Ampułka', 'Start ampułki', 'Pozostało po wpisie', 'Uwagi'];
+    const columns = [95, 120, 200, 110, 130, 145, 190, tableWidth - 990];
+    const headers = ['Godzina', 'Dawka', 'Miejsce', 'Status', 'Ampułka', 'Data podania', 'Pozostało po wpisie', 'Uwagi'];
     const rows = getReportRowsForCanvas();
     const entries = getEntriesAscending();
     const ampouleReport = ampouleReportSummary(getAmpouleInfo());
@@ -2317,17 +2315,16 @@
     const entries = getEntriesAscending();
     const { rowsById } = getAmpouleRowsByEntryId();
     const rows = [
-      ['Data', 'Godzina', 'Dawka', 'Miejsce', 'Status', 'Ampułka', 'Start ampułki', 'Pozostało po wpisie', 'Uwagi'],
+      ['Godzina', 'Dawka', 'Miejsce', 'Status', 'Ampułka', 'Data podania', 'Pozostało po wpisie', 'Uwagi'],
       ...entries.map((entry) => {
         const ampouleRow = rowsById.get(entry.id);
         return [
-          formatDateShort(entry.date),
           entry.time,
           entry.status === 'given' ? `${formatDose(entry.dose)} ${entry.unit}` : '—',
           entry.status === 'given' ? formatPlace(entry.side, entry.site) : '—',
           entry.status === 'given' ? 'Podano' : 'Pominięto',
           formatReportAmpouleCell(ampouleRow),
-          ampouleRow ? formatDateShort(ampouleRow.ampouleStartDate) : '—',
+          formatDateShort(entry.date),
           formatReportRemainingCell(ampouleRow),
           entry.note || '—'
         ];
@@ -2447,15 +2444,15 @@
   }
 
   function exportCsv() {
-    const header = ['Data', 'Godzina', 'Dawka', 'Jednostka', 'Strona', 'Miejsce', 'Status', 'Ampułka', 'Start ampułki', 'Pozostało po wpisie', 'Uwagi'];
+    const header = ['Godzina', 'Dawka', 'Jednostka', 'Strona', 'Miejsce', 'Status', 'Ampułka', 'Data podania', 'Pozostało po wpisie', 'Uwagi'];
     const { rowsById } = getAmpouleRowsByEntryId();
     const rows = getEntriesAscending().map((entry) => {
       const ampouleRow = rowsById.get(entry.id);
       return [
-        entry.date, entry.time, entry.status === 'given' ? formatDose(entry.dose) : '', entry.unit,
+        entry.time, entry.status === 'given' ? formatDose(entry.dose) : '', entry.unit,
         entry.side, entry.site, entry.status === 'given' ? 'Podano' : 'Pominięto',
         formatReportAmpouleCell(ampouleRow),
-        ampouleRow ? ampouleRow.ampouleStartDate : '',
+        entry.date,
         formatReportRemainingCell(ampouleRow),
         entry.note || ''
       ];
