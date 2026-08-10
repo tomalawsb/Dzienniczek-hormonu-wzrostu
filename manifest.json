@@ -1,7 +1,7 @@
 {
-  "name": "Dzienniczek v2.1 – hormon wzrostu",
-  "short_name": "Dzienniczek v2.1",
-  "description": "Prywatny dzienniczek podań hormonu wzrostu z obsługą głosową, klawiaturą, przypomnieniami i eksportem raportów.",
+  "name": "Dzienniczek Hormonu v2.2.1",
+  "short_name": "Dzienniczek Hormonu",
+  "description": "Prywatny dzienniczek podań hormonu wzrostu z przypomnieniami, raportami, kopią danych i obsługą głosową.",
   "lang": "pl-PL",
   "id": "./",
   "start_url": "./",

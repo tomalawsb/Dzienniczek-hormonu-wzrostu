@@ -1,178 +1,74 @@
-# Dzienniczek hormonu wzrostu
+# Dzienniczek Hormonu — Android APK
 
-Wersja: **2.1 - 1107262219**
+**Wersja: v2.2.1**
 
-Aplikacja do zapisywania podań hormonu wzrostu na telefonie i komputerze.
+Wersja 2.1.0 wprowadza kreator pierwszego uruchomienia z importem dotychczasowych
+plików JSON, neutralne profile dla dzieci i dorosłych, licznik podań z ampułki,
+animowany postęp, szybkie okno zmiany ampułki oraz responsywny podgląd raportu.
 
-## Najważniejsze funkcje
+Dotychczasowe dane i historia są automatycznie migrowane do schematu wersji 14.
 
-- dokładnie jeden wpis dziennie — podanie albo pominięcie dawki,
-- główna karta „Co teraz zrobić” z automatyczną propozycją najbliższego działania,
-- szybki zapis daty, godziny, dawki i miejsca wkłucia,
-- obsługa głosowa po polsku,
-- polecenia głosowe można podawać etapami, np. najpierw „wczoraj”, potem „lewy brzuch”,
-- brak daty w poleceniu nie nadpisuje wcześniej wybranej daty,
-- kalendarz, historia, wyszukiwanie, edycja i usuwanie wpisów,
-- automatyczna rotacja miejsc bez uwzględniania przyszłych wpisów,
-- automatyczne odświeżenie daty po północy i po powrocie do aplikacji,
-- przypomnienie systemowe z proponowanym miejscem wkłucia, dawką i stanem ampułki,
-- licznik ampułki liczony automatycznie po kolejnych podaniach, bez zużycia przy dawkach pominiętych,
-- możliwość odłożenia rozpoczętej ampułki, rozpoczęcia nowej i późniejszego wznowienia poprzedniej,
-- automatyczne rozpoczęcie kolejnej ampułki przy następnym podaniu, gdy nie ma odłożonej ampułki,
-- numer aktualnej ampułki i data jej startu widoczne w aplikacji oraz w raportach PDF/Word/CSV,
-- ekran zgód przy pierwszym uruchomieniu,
-- podgląd raportu w tabeli z osobnym drukowaniem,
-- bezpośredni eksport raportu do PDF bez otwierania okna drukowania,
-- prawidłowy dokument Microsoft Word `.docx`,
-- eksport CSV i pełnej kopii JSON,
-- import JSON z walidacją i blokowaniem zduplikowanych dni,
-- lokalna kopia poprzedniego zapisu danych,
-- działanie offline po pierwszym poprawnym otwarciu,
-- obsługa klawiaturą.
-
-## Zasada jednego wpisu dziennie
-
-Aplikacja nie pozwala utworzyć dwóch wpisów z tą samą datą. Jeśli wpis dla wybranego dnia już istnieje, przycisk dodawania otworzy go do edycji. Dotyczy to zapisu ręcznego, głosowego oraz importu danych.
-
-## Przykładowe polecenia głosowe
-
-- `lewy brzuch`
-- `wczoraj prawe ramię`
-- `wczoraj`, a następnie `prawe ramię`
-- `dawka jeden przecinek jeden`
-- `pomiń dzisiaj`
-- `zapisz`
-- `anuluj`
-
-## Ampułka 10 ml
-
-W ustawieniach należy wskazać datę rozpoczęcia ampułki oraz jej numer. Aplikacja liczy zużycie każdej ampułki oddzielnie po rzeczywistych podaniach. Aktywną ampułkę można odłożyć, rozpocząć nową, a później wznowić odłożoną z zachowaniem pozostałej ilości. Jeżeli nie ma odłożonej ampułki, kolejna może rozpocząć się automatycznie przy następnym podaniu. Pominięta dawka nie zużywa ampułki.
-
-Zużycie ampułki jest liczone na podstawie jej pojemności i dawki zużywanej w ml. Jeśli domyślna jednostka dawki to `ml`, używana jest dawka domyślna. Przy jednostkach `mg`, `IU` albo `j.m.` trzeba wpisać osobno zużycie w ml, bo aplikacja nie przelicza medycznie mg/IU na ml.
-
-Na ekranie głównym pojawia się status ampułki. Gdy dzisiejsza dawka jest ostatnia z bieżącej ampułki, aplikacja pokazuje komunikat i dopisuje tę informację do powiadomienia. Można też opcjonalnie ustawić własny maksymalny czas od otwarcia; po jego przekroczeniu aplikacja ostrzega, ale nie ocenia medycznej przydatności leku.
-
-## Przypomnienia
-
-W ustawieniach można wybrać godzinę, zezwolić na powiadomienia i wysłać test. Treść zawiera proponowane miejsce i dawkę, np.:
+## Kontrola projektu od zera
 
 ```text
-Czas na zastrzyk
-Dzisiaj: lewe udo. Dawka: 1,1 mg. Dzisiaj jest ostatni zastrzyk z tej ampułki.
+npm ci
+npm test
 ```
 
-Przypomnienie zależy od ustawień telefonu i przeglądarki. Dla pewności nie należy całkowicie zamykać aplikacji przed godziną przypomnienia.
+`npm test` przygotowuje zasoby webowe, uruchamia ESLint, Prettier, testy PWA,
+test eksportu/importu oraz kontrolę Android Lint i APK debug. Bez lokalnego
+Android SDK część androidowa jest pomijana; w workflow CI jest obowiązkowa.
 
-## Eksport raportów
+## Bezpieczeństwo danych
 
-- **PDF** — otwiera raport i systemowe okno drukowania; wybierz „Zapisz jako PDF”.
-- **Word** — pobiera prawidłowy plik `.docx`.
-- **CSV** — tabela historii do Excela lub innego arkusza, od najstarszego do najnowszego wpisu, z numerem ampułki, datą jej startu i stanem po wpisie.
-- **JSON** — pełna kopia danych i ustawień.
+Dane medyczne są szyfrowane lokalnie. APK używa Android Keystore, a PWA
+Web Crypto i IndexedDB. Nowe kopie danych są zapisywane jako pliki `.json` bez hasła; import starszych, zaszyfrowanych kopii `.ghbackup` nadal jest obsługiwany.
+Opis wdrożenia i lista kontroli: [ETAP_2_BEZPIECZENSTWO.md](ETAP_2_BEZPIECZENSTWO.md).
 
-## Skróty klawiaturowe
+## Bezpieczeństwo WebView
 
-| Skrót | Działanie |
-|---|---|
-| `Alt + 1` | Dzisiaj |
-| `Alt + 2` | Kalendarz |
-| `Alt + 3` | Historia |
-| `Alt + 4` | Więcej |
-| `Alt + M` | Mikrofon |
-| `Alt + N` | Dodaj lub edytuj dzisiejszy wpis |
-| `Alt + P` | Raport PDF |
-| `Alt + W` | Raport Word |
-| `Ctrl + Enter` | Zapis przygotowanego wpisu |
-| `Esc` | Zamknięcie okna lub zatrzymanie mikrofonu |
+APK używa `WebViewAssetLoader`, zamkniętej listy lokalnych zasobów, blokady obcej
+nawigacji i ograniczonego mostu JavaScript–Android. PWA i dokument APK mają CSP.
+Opis wdrożenia: [ETAP_3_WEBVIEW.md](ETAP_3_WEBVIEW.md).
 
-Elementy interfejsu można obsługiwać klawiszami `Tab`, `Shift + Tab`, `Enter` i `Spacja`. W kalendarzu działają strzałki.
+## Architektura interfejsu
 
-## Dane użytkownika
+Kod, HTML i CSS są składane z części przypisanych do ekranów, komponentów oraz
+usług. Zmiany wykonuje się w `src/`, a `app.js`, `index.html` i `style.css` są
+plikami wynikowymi. Opis struktury: [ETAP_4_ARCHITEKTURA.md](ETAP_4_ARCHITEKTURA.md).
 
-Dane medyczne są przechowywane lokalnie w przeglądarce i nie trafiają do repozytorium GitHub. Telefon i komputer mają osobne dane, dopóki użytkownik nie przeniesie kopii JSON.
+## System wizualny
 
-Przed każdym zapisem aplikacja tworzy lokalną kopię poprzedniego stanu. Importowane wpisy są sprawdzane pod kątem daty, godziny, dawki, jednostki, miejsca, statusu oraz duplikatów dni.
+Interfejs korzysta ze wspólnych tokenów kolorów, odstępów, typografii i stanów
+komponentów. Dostępnych jest siedem motywów: automatyczny, jasny, ciemny, Elegancki, Bursztynowy, Srebrny i Lawendowy.
+Ikony interfejsu pochodzą z jednego sprite'a SVG. Opis wdrożenia:
+[ETAP_5_SYSTEM_WIZUALNY.md](ETAP_5_SYSTEM_WIZUALNY.md).
 
-## Uruchomienie lokalne
+## Najprostsza aktualizacja
 
-Nie otwieraj `index.html` bezpośrednio z dysku. Uruchom serwer w folderze projektu:
+Po wprowadzeniu zmian uruchom `AKTUALIZUJ_I_WYSLIJ.cmd`. Skrypt sam:
 
-```powershell
-python -m http.server 8080
-```
+- dobierze kolejny numer wersji, jeśli obecna wersja jest już wydana,
+- zbuduje kompletne pliki PWA,
+- uruchomi testy,
+- wyśle projekt na GitHub.
 
-Następnie otwórz:
+GitHub Actions następnie zbuduje podpisane APK/AAB i utworzy wydanie.
 
-```text
-http://localhost:8080
-```
+Repozytorium źródłowe aplikacji Android i PWA. Po wysłaniu nowej wersji na gałąź `main` GitHub Actions:
 
-## Wysyłanie na GitHub
+1. buduje pliki webowe,
+2. uruchamia testy,
+3. buduje APK debug,
+4. buduje podpisany APK i AAB,
+5. automatycznie tworzy GitHub Release `vX.Y.Z`.
 
-### Windows
+Aplikacja sprawdza najnowsze wydanie w:
 
-Uruchom:
+`https://github.com/tomalawsb/Hormon-Wzrostu-APK/releases/latest`
 
-```powershell
-.\upload_to_github.ps1
-```
+## Pierwsza konfiguracja
 
-### Android / Termux
+1. Uruchom `KONFIGURUJ_PODPIS.cmd` i utwórz nowy klucz.
 
-Uruchom w folderze projektu:
-
-```bash
-bash upload_to_github_android.sh
-```
-
-Skrypty używają repozytorium:
-
-```text
-https://github.com/tomalawsb/Dzienniczek-hormonu-wzrostu.git
-```
-
-Nie pytają o opis commita. Przed wysłaniem wykonują kontrolę projektu. Skrypty nie usuwają automatycznie dodatkowych plików istniejących już w repozytorium.
-
-
-## Zmiany w wersji 1.9 - 2506260900
-
-- Uproszczono ekran „Dzisiaj”: przycisk „Przygotuj wpis” zastąpiono „Użyj propozycji”, a zapis nazwano „Zapisz podanie”.
-- Dodano widoczny przycisk „Rozpocznij ampułkę dzisiaj” przy braku daty startu ampułki.
-- Dodano stały opis pod przyciskiem zapisu, żeby było jasne, czego brakuje do zapisania wpisu.
-- Dodano osobny zapis ustawień obsługi głosowej.
-- Jeżeli przeglądarka nie obsługuje rozpoznawania mowy, mikrofon jest wyraźnie oznaczony jako niedostępny.
-- Pierwsze uruchomienie nie jest już blokowane modalem zgód; zgody można pominąć i wrócić do nich w ustawieniach.
-- Kliknięcie pola „Miejsce” otwiera prosty wybór miejsca wkłucia zamiast pełnego formularza.
-- W trybie „Pominięto” ukrywane są pola dawki, strony i miejsca.
-- Historia na telefonie układa się jak lista kart, bez poziomego przewijania tabeli.
-
-
-## Zmiany w wersji 2.0 - 1107260833
-
-- Dodano obsługę kilku rozpoczętych ampułek.
-- Aktywną ampułkę można odłożyć bez utraty pozostałych dawek.
-- Można rozpocząć nową ampułkę, a później wznowić poprzednią.
-- Każdy wpis jest przypisywany do konkretnej ampułki.
-- Dotychczasowe dane z wersji 1.9 są automatycznie przenoszone do nowego mechanizmu.
-- Numer wersji jest wyświetlany bezpośrednio przy nazwie „Dzienniczek”.
-- Dodano opcjonalny, ustawiany przez użytkownika limit dni od otwarcia ampułki.
-
-
-## Zmiany w wersji 2.1 - 1107260923
-
-- Zablokowano przycisk „Rozpocznij ampułkę dzisiaj”, gdy istnieje już aktywna ampułka.
-- Pola daty i numeru pokazują dane faktycznie aktywnej ampułki.
-- Usunięto osobną sekcję opisującą skróty klawiaturowe; opisy skrótów przeniesiono do podpowiedzi przycisków.
-- Zastąpiono osobne przyciski eksportu trzema dużymi przyciskami: „Podgląd / Drukuj”, „Eksportuj raport” i „Kopia zapasowa”.
-- Dodano podgląd raportu w tabeli z osobnym przyciskiem „Drukuj”.
-- Dodano panel eksportu z kafelkami PDF, Word (.docx) i CSV.
-- Eksport PDF zapisuje plik bez uruchamiania okna drukowania.
-- Oddzielono eksport raportów od zapisu i przywracania kopii JSON.
-- Zachowano jasny motyw, dotychczasową strukturę danych i zawartość raportów.
-
-
-## Poprawka wersji 2.1 - 1107262219
-
-- W raportach przeniesiono datę podania w miejsce kolumny „Start ampułki”.
-- Usunięto pierwszą, powielającą datę kolumnę, aby tabela była węższa i czytelniejsza na telefonie.
-- Zmianę zastosowano w podglądzie, wydruku, PDF, Wordzie i CSV.
+Skrypt `AKTUALIZUJ_I_WYSLIJ.cmd` przed testami automatycznie poprawia formatowanie plików zmienianych przez numer wersji.
