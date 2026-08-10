@@ -1,0 +1,732 @@
+
+        <section id="view-more" class="view" aria-labelledby="more-heading" hidden>
+          <div class="page-heading page-heading--split-mobile">
+            <div>
+              <p class="eyebrow">Konfiguracja</p>
+              <h1 id="more-heading">Ustawienia</h1>
+            </div>
+            <div class="page-heading-actions">
+            </div>
+          </div>
+
+          <div id="settings-profile-context" class="profile-context-banner" aria-live="polite">
+            <span id="settings-profile-avatar" class="profile-avatar profile-avatar--large" data-profile-color="teal" aria-hidden="true">🧒</span>
+            <div>
+              <span>Edytujesz dane profilu</span>
+              <strong id="settings-profile-name">Profil 1</strong>
+              <small id="settings-profile-note">Ustawienia dotyczą wyłącznie aktywnego profilu.</small>
+            </div>
+          </div>
+
+          <div id="settings-layout" class="settings-layout">
+            <aside class="card settings-category-card" aria-label="Kategorie ustawień">
+              <div class="settings-category-card__heading">
+                <p class="eyebrow">Kategorie</p>
+                <h2>Wybierz kategorię</h2>
+                <p class="muted">Wybierz obszar, który chcesz zmienić.</p>
+              </div>
+              <div id="settings-category-list" class="settings-category-list" role="tablist" aria-label="Kategorie ustawień">
+                <section class="settings-category-group" aria-labelledby="settings-group-treatment">
+                  <h3 id="settings-group-treatment">Leczenie</h3>
+                  <div class="settings-category-group__items">
+                    <button class="settings-category-button is-active" type="button" role="tab" aria-selected="true" data-settings-target="profiles">
+                      <span class="settings-category-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-users"></use></svg></span>
+                      <span><strong>Profil</strong><small>Osoba i pomiary</small></span>
+                      <svg class="app-icon settings-category-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                    </button>
+                    <button class="settings-category-button" type="button" role="tab" aria-selected="false" data-settings-target="treatment">
+                      <span class="settings-category-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-syringe"></use></svg></span>
+                      <span><strong>Dawkowanie</strong><small>Dawka i miejsca wkłuć</small></span>
+                      <svg class="app-icon settings-category-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                    </button>
+                    <button class="settings-category-button" type="button" role="tab" aria-selected="false" data-settings-target="reminders">
+                      <span class="settings-category-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-bell"></use></svg></span>
+                      <span><strong>Przypomnienia</strong><small>Godzina i powiadomienia</small></span>
+                      <svg class="app-icon settings-category-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                    </button>
+                    <button class="settings-category-button" type="button" role="tab" aria-selected="false" data-settings-target="ampoules">
+                      <span class="settings-category-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-ampoule"></use></svg></span>
+                      <span><strong>Ampułki</strong><small>Licznik i zmiana ampułki</small></span>
+                      <svg class="app-icon settings-category-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                    </button>
+                  </div>
+                </section>
+
+                <section class="settings-category-group" aria-labelledby="settings-group-data">
+                  <h3 id="settings-group-data">Raporty i dane</h3>
+                  <div class="settings-category-group__items">
+                    <button class="settings-category-button" type="button" role="tab" aria-selected="false" data-settings-target="data">
+                      <span class="settings-category-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-database"></use></svg></span>
+                      <span><strong>Raporty i kopie</strong><small>Raport, eksport i import</small></span>
+                      <svg class="app-icon settings-category-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                    </button>
+                  </div>
+                </section>
+
+                <section class="settings-category-group" aria-labelledby="settings-group-appearance">
+                  <h3 id="settings-group-appearance">Wygląd i obsługa</h3>
+                  <div class="settings-category-group__items">
+                    <button class="settings-category-button" type="button" role="tab" aria-selected="false" data-settings-target="appearance">
+                      <span class="settings-category-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-palette"></use></svg></span>
+                      <span><strong>Wygląd</strong><small>Motyw i czytelność</small></span>
+                      <svg class="app-icon settings-category-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                    </button>
+                  </div>
+                </section>
+
+                <section class="settings-category-group" aria-labelledby="settings-group-security">
+                  <h3 id="settings-group-security">Bezpieczeństwo i aplikacja</h3>
+                  <div class="settings-category-group__items">
+                    <button class="settings-category-button" type="button" role="tab" aria-selected="false" data-settings-target="security">
+                      <span class="settings-category-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-lock"></use></svg></span>
+                      <span><strong>Bezpieczeństwo</strong><small>PIN, biometria i blokada</small></span>
+                      <svg class="app-icon settings-category-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                    </button>
+                    <button class="settings-category-button" type="button" role="tab" aria-selected="false" data-settings-target="about">
+                      <span class="settings-category-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-info"></use></svg></span>
+                      <span><strong>O aplikacji</strong><small>Wersja, aktualizacje i zgody</small></span>
+                      <svg class="app-icon settings-category-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                    </button>
+                  </div>
+                </section>
+              </div>
+            </aside>
+
+            <div class="settings-content">
+              <button id="settings-section-back-button" class="back-button settings-section-back is-hidden" type="button" aria-label="Wróć do wszystkich ustawień" hidden>
+                <svg class="app-icon settings-section-back__arrow" aria-hidden="true" focusable="false"><use href="#icon-arrow-left"></use></svg>
+                <span>Wstecz do wszystkich ustawień</span>
+              </button>
+              <div id="settings-panels" class="settings-panels">
+                <section class="settings-panel settings-panel-stack profile-health-dashboard" data-settings-panel="profiles" role="tabpanel">
+                  <article class="card settings-card profiles-settings-card profile-health-overview">
+                    <div class="card-heading-row">
+                      <div>
+                        <p class="eyebrow">Profil osoby</p>
+                        <h2 id="profile-health-name">Profil 1</h2>
+                      </div>
+                      <span id="profiles-summary" class="profile-count-badge">1 aktywny profil</span>
+                    </div>
+                    <div class="profile-health-heading">
+                      <span id="profile-health-avatar" class="profile-avatar profile-avatar--large" data-profile-color="teal" aria-hidden="true">🧒</span>
+                      <p class="muted">Dane medyczne, pomiary i statystyki należą wyłącznie do aktywnego profilu.</p>
+                    </div>
+                    <div class="profile-health-key-metrics" aria-label="Najważniejsze dane profilu">
+                      <div><span>Aktualna dawka</span><strong id="profile-current-dose">—</strong></div>
+                      <div><span>Ostatni wzrost</span><strong id="profile-latest-height">—</strong></div>
+                      <div><span>Ostatnia masa</span><strong id="profile-latest-weight">—</strong></div>
+                      <div><span>Regularność</span><strong id="profile-regularity-rate">—</strong></div>
+                    </div>
+                    <div class="button-row-wrap">
+                      <button id="manage-profiles-button" class="button button--secondary button--small" type="button">Zarządzaj profilami</button>
+                      <button id="profile-open-treatment-button" class="button button--ghost button--small" type="button">Zmień aktualną dawkę</button>
+                    </div>
+                  </article>
+
+                  <div class="profile-health-grid">
+                    <article class="card settings-card profile-medical-card">
+                      <div>
+                        <p class="eyebrow">Informacje medyczne</p>
+                        <h2>Lekarz i leczenie</h2>
+                      </div>
+                      <form id="profile-medical-form" class="profile-medical-form">
+                        <div class="form-grid">
+                          <label>
+                            <span>Data urodzenia</span>
+                            <input id="profile-birth-date" type="date">
+                          </label>
+                          <label>
+                            <span>Lekarz prowadzący</span>
+                            <input id="profile-doctor-name" maxlength="120" autocomplete="off" placeholder="Imię i nazwisko">
+                          </label>
+                          <label>
+                            <span>Poradnia / placówka</span>
+                            <input id="profile-clinic-name" maxlength="160" autocomplete="off" placeholder="Nazwa poradni">
+                          </label>
+                          <label>
+                            <span>Preparat</span>
+                            <input id="profile-medication-name" maxlength="160" autocomplete="off" placeholder="Nazwa leku">
+                          </label>
+                          <label class="form-field--wide">
+                            <span>Rozpoznanie i ważne informacje</span>
+                            <textarea id="profile-diagnosis" rows="3" maxlength="2000" placeholder="Informacje potrzebne podczas wizyty"></textarea>
+                          </label>
+                          <label class="form-field--wide">
+                            <span>Dodatkowe uwagi medyczne</span>
+                            <textarea id="profile-medical-notes" rows="3" maxlength="2000" placeholder="Np. zalecenia lekarza"></textarea>
+                          </label>
+                        </div>
+                        <button class="button button--primary button--small" type="submit">Zapisz informacje medyczne</button>
+                      </form>
+                    </article>
+
+                    <article class="card settings-card profile-regularity-card">
+                      <div class="card-heading-row">
+                        <div>
+                          <p class="eyebrow">Ostatnie 30 dni</p>
+                          <h2>Regularność podań</h2>
+                        </div>
+                        <strong id="profile-regularity-summary" class="profile-stat-emphasis">—</strong>
+                      </div>
+                      <div id="profile-regularity-chart" class="regularity-chart" role="list" aria-label="Status podań w kolejnych dniach"></div>
+                      <div class="regularity-legend">
+                        <span><i class="legend-dot legend-dot--given"></i> Podano</span>
+                        <span><i class="legend-dot legend-dot--skipped"></i> Pominięto</span>
+                        <span><i class="legend-dot legend-dot--missing"></i> Brak wpisu</span>
+                      </div>
+                      <p id="profile-regularity-details" class="muted">—</p>
+                    </article>
+
+                    <article class="card settings-card profile-measurements-card">
+                      <div>
+                        <p class="eyebrow">Pomiary</p>
+                        <h2>Wzrost i masa</h2>
+                      </div>
+                      <form id="profile-measurement-form" class="profile-record-form">
+                        <label><span>Data</span><input id="profile-measurement-date" type="date" required></label>
+                        <label><span>Wzrost (cm)</span><input id="profile-height-cm" inputmode="decimal" autocomplete="off" placeholder="np. 132,5"></label>
+                        <label><span>Masa (kg)</span><input id="profile-weight-kg" inputmode="decimal" autocomplete="off" placeholder="np. 31,2"></label>
+                        <label class="profile-record-form__note"><span>Uwagi</span><input id="profile-measurement-note" maxlength="1000" autocomplete="off" placeholder="Opcjonalnie"></label>
+                        <button class="button button--primary button--small" type="submit">Zapisz pomiar</button>
+                      </form>
+                      <div id="profile-measurement-list" class="profile-record-list" aria-live="polite"></div>
+                    </article>
+
+                    <article class="card settings-card profile-dose-history-card">
+                      <div>
+                        <p class="eyebrow">Przebieg leczenia</p>
+                        <h2>Historia zmian dawki</h2>
+                      </div>
+                      <form id="profile-dose-history-form" class="profile-record-form">
+                        <label><span>Obowiązuje od</span><input id="profile-dose-history-date" type="date" required></label>
+                        <label><span>Dawka</span><input id="profile-dose-history-value" inputmode="decimal" autocomplete="off" required></label>
+                        <label><span>Jednostka</span><select id="profile-dose-history-unit"><option value="mg">mg</option><option value="ml">ml</option><option value="IU">IU / j.m.</option><option value="j.m.">j.m.</option></select></label>
+                        <label class="profile-record-form__note"><span>Powód / zalecenie</span><input id="profile-dose-history-note" maxlength="1000" autocomplete="off" placeholder="Opcjonalnie"></label>
+                        <button class="button button--secondary button--small" type="submit">Dodaj do historii</button>
+                      </form>
+                      <p class="muted">Dodanie starszego wpisu nie zmienia aktualnej dawki. Aktualną dawkę ustawisz w sekcji „Leczenie i dawka”.</p>
+                      <div id="profile-dose-history-list" class="profile-record-list" aria-live="polite"></div>
+                    </article>
+
+                    <article class="card settings-card profile-ampoule-stats-card">
+                      <div>
+                        <p class="eyebrow">Zużycie leku</p>
+                        <h2>Ampułki</h2>
+                      </div>
+                      <div class="profile-ampoule-stats">
+                        <div><span>Rozpoczęte</span><strong id="profile-ampoules-opened">0</strong></div>
+                        <div><span>Zakończone</span><strong id="profile-ampoules-finished">0</strong></div>
+                        <div><span>Zapisane zużycie</span><strong id="profile-ampoules-used">0 ml</strong></div>
+                        <div><span>W aktywnej</span><strong id="profile-ampoule-active-remaining">—</strong></div>
+                      </div>
+                      <p id="profile-ampoule-stats-note" class="muted">—</p>
+                    </article>
+
+                    <article class="card settings-card profile-doctor-report-card">
+                      <div>
+                        <p class="eyebrow">Dokument dla lekarza</p>
+                        <h2>Raport profilu</h2>
+                      </div>
+                      <p class="muted">Raport zawiera dane medyczne, aktualną dawkę, pomiary, regularność, historię podań i zużycie ampułek. Układ jest przygotowany do wydruku.</p>
+                      <div class="button-row-wrap">
+                        <button id="profile-doctor-report-button" class="button button--primary button--small" type="button">Podgląd raportu</button>
+                        <button id="profile-doctor-export-button" class="button button--secondary button--small" type="button">Eksportuj raport</button>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+
+                <section class="settings-panel settings-panel-stack" data-settings-panel="treatment" role="tabpanel" hidden>
+                  <article class="card settings-card">
+                    <div>
+                      <p class="eyebrow">Leczenie</p>
+                      <h2>Dawka i godzina</h2>
+                    </div>
+                    <div class="form-grid form-grid--settings">
+                      <label>
+                        <span>Dawka domyślna</span>
+                        <input id="settings-dose" inputmode="decimal" autocomplete="off">
+                      </label>
+                      <label>
+                        <span>Jednostka</span>
+                        <select id="settings-unit">
+                          <option value="mg">mg</option>
+                          <option value="ml">ml</option>
+                          <option value="IU">IU / j.m.</option>
+                          <option value="j.m.">j.m.</option>
+                        </select>
+                      </label>
+                      <label>
+                        <span>Typowa godzina</span>
+                        <input id="settings-time" type="time">
+                      </label>
+                      <label>
+                        <span>Zmiana obowiązuje od</span>
+                        <input id="settings-dose-effective-date" type="date">
+                      </label>
+                      <label class="form-field--wide">
+                        <span>Powód zmiany (opcjonalnie)</span>
+                        <input id="settings-dose-change-note" maxlength="1000" autocomplete="off" placeholder="Np. zalecenie z wizyty">
+                      </label>
+                    </div>
+                    <p class="muted">Aplikacja nie dobiera dawki. Zapisuje wyłącznie wartość ustawioną przez opiekuna zgodnie z zaleceniem lekarza.</p>
+                    <button id="save-settings-button" class="button button--primary button--small" type="button">Zapisz dawkę i godzinę</button>
+                  </article>
+
+                  <details id="settings-advanced-injection" class="settings-advanced">
+                    <summary>
+                      <span><strong>Opcje zaawansowane</strong><small>Własna kolejność miejsc wkłucia</small></span>
+                    </summary>
+                    <div class="settings-advanced__content">
+                  <article class="card settings-card injection-order-card">
+                    <div class="card-heading-row">
+                      <div>
+                        <p class="eyebrow">Rotacja wkłuć</p>
+                        <h2>Kolejność miejsc wkłucia</h2>
+                      </div>
+                      <span id="injection-order-summary" class="profile-count-badge">10 pozycji aktywnych</span>
+                    </div>
+                    <p class="muted">Zmień kolejność tylko wtedy, gdy chcesz dostosować automatyczne propozycje miejsc wkłucia.</p>
+                    <div id="injection-order-warning" class="settings-warning is-hidden" role="status"></div>
+                    <div id="injection-order-list" class="injection-order-list" aria-live="polite"></div>
+                    <div class="injection-order-add">
+                      <label>
+                        <span>Strona</span>
+                        <select id="injection-order-side">
+                          <option value="lewa">Lewa</option>
+                          <option value="prawa">Prawa</option>
+                        </select>
+                      </label>
+                      <label>
+                        <span>Miejsce</span>
+                        <select id="injection-order-site">
+                          <option value="brzuch">Brzuch</option>
+                          <option value="udo">Udo</option>
+                          <option value="ramię">Ramię</option>
+                          <option value="pośladek">Pośladek</option>
+                          <option value="łopatka">Łopatka</option>
+                        </select>
+                      </label>
+                      <button id="injection-order-add-button" class="button button--secondary button--small" type="button">Dodaj pozycję</button>
+                      <button id="injection-order-reset-button" class="button button--ghost button--small" type="button">Przywróć domyślną</button>
+                    </div>
+                  </article>
+                    </div>
+                  </details>
+                </section>
+
+                <section class="settings-panel" data-settings-panel="ampoules" role="tabpanel" hidden>
+                  <article class="card settings-card">
+                    <div>
+                      <p class="eyebrow">Zapas leku</p>
+                      <h2>Ampułki</h2>
+                    </div>
+                    <p class="muted">Zarządzaj aktualną i odłożonymi ampułkami. Stan leku jest liczony na podstawie zapisanych podań.</p>
+                    <div class="form-grid form-grid--settings">
+                      <label>
+                        <span>Data rozpoczęcia ampułki</span>
+                        <input id="ampoule-start-date" type="date">
+                      </label>
+                      <label>
+                        <span>Numer tej ampułki</span>
+                        <input id="ampoule-start-number" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" value="1">
+                      </label>
+                      <label>
+                        <span>Pojemność ampułki w ml</span>
+                        <input id="ampoule-volume" inputmode="decimal" autocomplete="off" value="10">
+                      </label>
+                      <label>
+                        <span>Liczba podań z ampułki</span>
+                        <input id="ampoule-dose-count" type="number" min="1" max="999" step="1" inputmode="numeric" autocomplete="off" value="10">
+                        <small>Ustaw np. 11, jeśli ampułka wystarcza na 11 zastrzyków.</small>
+                      </label>
+                      <label>
+                        <span>Zużycie na jedno podanie w ml</span>
+                        <input id="ampoule-dose-ml" inputmode="decimal" autocomplete="off" placeholder="np. 1,0">
+                        <small>Opcjonalne — aplikacja może wyliczyć wartość z liczby podań.</small>
+                      </label>
+                      <label>
+                        <span>Maks. dni od otwarcia (opcjonalnie)</span>
+                        <input id="ampoule-max-open-days" type="number" min="1" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="np. 28">
+                      </label>
+                    </div>
+                    <div class="button-row-wrap">
+                      <button id="ampoule-start-today-button" class="button button--secondary button--small" type="button">Rozpocznij ampułkę dzisiaj</button>
+                      <button id="ampoule-new-button" class="button button--secondary button--small" type="button">Odłóż aktywną i rozpocznij nową</button>
+                    </div>
+                    <p id="ampoule-new-help" class="muted ampoule-new-help">Jeżeli odłożysz obecną ampułkę, później wznowisz ją z listy odłożonych poniżej.</p>
+                    <div class="ampoule-management" aria-live="polite">
+                      <strong id="ampoule-management-summary">Nie ma odłożonych ampułek.</strong>
+                      <div id="ampoule-list" class="ampoule-list"></div>
+                    </div>
+                    <p class="muted">Liczba zapisanych podań pokazuje stan ampułki. Wyliczenie ilości w ml jest orientacyjne.</p>
+                    <button id="save-ampoule-settings-button" class="button button--primary button--small" type="button">Zapisz ustawienia ampułki</button>
+                  </article>
+                </section>
+
+                <section class="settings-panel settings-panel-stack" data-settings-panel="reminders" role="tabpanel" hidden>
+                  <article class="card settings-card">
+                    <div>
+                      <p class="eyebrow">Powiadomienia</p>
+                      <h2>Przypomnienie o zastrzyku</h2>
+                    </div>
+                    <label class="toggle-row">
+                      <span>
+                        <strong>Włącz przypomnienie</strong>
+                        <small>Powiadomienie pokaże proponowane miejsce wkłucia na dany dzień.</small>
+                      </span>
+                      <input id="reminder-enabled-toggle" type="checkbox" role="switch">
+                    </label>
+                    <label class="settings-field-row">
+                      <span>
+                        <strong>Godzina przypomnienia</strong>
+                        <small>Na przykład 21:00.</small>
+                      </span>
+                      <input id="reminder-time" type="time" value="21:00">
+                    </label>
+                    <div class="permission-summary" aria-live="polite">
+                      <span>Powiadomienia:</span>
+                      <strong id="notification-permission-status">sprawdzanie…</strong>
+                    </div>
+                    <div class="button-row-wrap">
+                      <button id="request-notification-button" class="button button--secondary button--small" type="button">Zezwól na powiadomienia</button>
+                      <button id="test-notification-button" class="button button--secondary button--small" type="button">Wyślij test</button>
+                    </div>
+                    <p class="muted reminder-note">Ustawienie dotyczy tylko aktywnego profilu. Test potwierdza, czy system pozwala pokazać powiadomienie.</p>
+                    <button id="save-reminder-button" class="button button--primary button--small" type="button">Zapisz przypomnienie</button>
+                  </article>
+
+                  <article class="card settings-card reminder-diagnostics-card" aria-labelledby="reminder-diagnostics-title">
+                    <div class="card-heading-row">
+                      <div>
+                        <p class="eyebrow">Kontrola działania</p>
+                        <h2 id="reminder-diagnostics-title">Stan przypomnienia</h2>
+                      </div>
+                      <span id="reminder-diagnostics-overall" class="profile-count-badge" data-state="checking">Sprawdzanie…</span>
+                    </div>
+                    <div class="reminder-diagnostics-grid" aria-live="polite">
+                      <div><span>Powiadomienia</span><strong id="reminder-diagnostic-permission">Sprawdzanie…</strong></div>
+                      <div><span>Ustawienia systemu</span><strong id="reminder-diagnostic-channel">Sprawdzanie…</strong></div>
+                      <div><span>Sposób działania</span><strong id="reminder-diagnostic-exact-alarm">Sprawdzanie…</strong></div>
+                      <div><span>Następne przypomnienie</span><strong id="reminder-diagnostic-next">Sprawdzanie…</strong></div>
+                    </div>
+                    <p id="reminder-diagnostics-note" class="muted reminder-note">Tutaj sprawdzisz, czy przypomnienie jest gotowe.</p>
+                    <div class="button-row-wrap">
+                      <button id="refresh-reminder-diagnostics-button" class="button button--secondary button--small" type="button">Sprawdź ponownie</button>
+                      <button id="open-notification-settings-button" class="button button--secondary button--small" type="button">Ustawienia powiadomień</button>
+                      <button id="request-exact-alarm-button" class="button button--secondary button--small" type="button">Dokładne alarmy</button>
+                    </div>
+                    <small id="reminder-diagnostics-checked" class="reminder-diagnostics-checked">Jeszcze nie sprawdzono.</small>
+                  </article>
+
+                  <details id="settings-advanced-voice" class="settings-advanced">
+                    <summary>
+                      <span><strong>Opcje zaawansowane</strong><small>Obsługa głosowa i potwierdzanie zapisu</small></span>
+                    </summary>
+                    <div class="settings-advanced__content">
+                  <article class="card settings-card">
+                    <div>
+                      <p class="eyebrow">Sterowanie</p>
+                      <h2>Obsługa głosowa</h2>
+                    </div>
+                    <label class="toggle-row">
+                      <span>
+                        <strong>Odczytuj potwierdzenia</strong>
+                        <small>Aplikacja powie, co rozpoznała i zapisała.</small>
+                      </span>
+                      <input id="voice-feedback-toggle" type="checkbox" role="switch">
+                    </label>
+                    <label class="toggle-row">
+                      <span>
+                        <strong>Potwierdzaj przed zapisem</strong>
+                        <small>Po rozpoznaniu polecenia trzeba nacisnąć „Zapisz” lub powiedzieć „zapisz”.</small>
+                      </span>
+                      <input id="voice-confirm-toggle" type="checkbox" role="switch" checked>
+                    </label>
+                    <details class="settings-help-details">
+                      <summary>Przykłady poleceń</summary>
+                    <div class="tip-box">
+                      <strong>Przykłady poleceń</strong>
+                      <span>„lewy brzuch”, „wczoraj”, potem „prawe ramię”, „dawka jeden przecinek jeden”, „pomiń dzisiaj”, „zapisz”.</span>
+                    </div>
+                    </details>
+                    <button id="save-voice-settings-button" class="button button--primary button--small" type="button">Zapisz obsługę głosową</button>
+                  </article>
+                    </div>
+                  </details>
+                </section>
+
+                <section class="settings-panel" data-settings-panel="appearance" role="tabpanel" hidden>
+                  <article class="card settings-card appearance-settings-card">
+                    <div class="card-heading-row">
+                      <div>
+                        <p class="eyebrow">Interfejs</p>
+                        <h2>Wygląd aplikacji</h2>
+                      </div>
+                      <span id="theme-status" class="profile-count-badge">Automatyczny</span>
+                    </div>
+                    <p class="muted">Wybierz stały motyw albo pozwól aplikacji dopasować się do ustawienia telefonu.</p>
+                    <fieldset id="theme-mode-control" class="theme-choice-group">
+                      <legend class="sr-only">Motyw aplikacji</legend>
+                      <label class="theme-choice">
+                        <input id="theme-system" type="radio" name="theme-mode" value="system" checked>
+                        <span class="theme-choice__preview theme-choice__preview--system" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-device"></use></svg></span>
+                        <span><strong>Automatyczny</strong><small>Zgodny z telefonem</small></span>
+                      </label>
+                      <label class="theme-choice">
+                        <input id="theme-light" type="radio" name="theme-mode" value="light">
+                        <span class="theme-choice__preview theme-choice__preview--light" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-sun"></use></svg></span>
+                        <span><strong>Jasny</strong><small>Zawsze jasne tło</small></span>
+                      </label>
+                      <label class="theme-choice">
+                        <input id="theme-dark" type="radio" name="theme-mode" value="dark">
+                        <span class="theme-choice__preview theme-choice__preview--dark" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-moon"></use></svg></span>
+                        <span><strong>Ciemny</strong><small>Mniej światła wieczorem</small></span>
+                      </label>
+                      <label class="theme-choice">
+                        <input id="theme-elegant" type="radio" name="theme-mode" value="elegant">
+                        <span class="theme-choice__preview theme-choice__preview--elegant" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-palette"></use></svg></span>
+                        <span><strong>Elegancki</strong><small>Grafit i subtelne złoto</small></span>
+                      </label>
+                      <label class="theme-choice">
+                        <input id="theme-amber" type="radio" name="theme-mode" value="amber">
+                        <span class="theme-choice__preview theme-choice__preview--amber" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-sun"></use></svg></span>
+                        <span><strong>Bursztynowy</strong><small>Ciepłe złoto i krem</small></span>
+                      </label>
+                      <label class="theme-choice">
+                        <input id="theme-silver" type="radio" name="theme-mode" value="silver">
+                        <span class="theme-choice__preview theme-choice__preview--silver" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-palette"></use></svg></span>
+                        <span><strong>Srebrny</strong><small>Chłodne szarości i stal</small></span>
+                      </label>
+                      <label class="theme-choice">
+                        <input id="theme-lavender" type="radio" name="theme-mode" value="lavender">
+                        <span class="theme-choice__preview theme-choice__preview--lavender" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-palette"></use></svg></span>
+                        <span><strong>Lawendowy</strong><small>Spokojny fiolet i jasne tło</small></span>
+                      </label>
+                    </fieldset>
+                    <div class="visual-status-guide" aria-label="Znaczenie kolorów statusu">
+                      <span class="visual-status-guide__item visual-status-guide__item--given"><i></i>Podano</span>
+                      <span class="visual-status-guide__item visual-status-guide__item--skipped"><i></i>Pominięto lub błąd</span>
+                      <span class="visual-status-guide__item visual-status-guide__item--warning"><i></i>Ostrzeżenie</span>
+                    </div>
+                  </article>
+                </section>
+
+                <section class="settings-panel settings-panel-stack" data-settings-panel="security" role="tabpanel" hidden>
+                  <article class="card settings-card security-status-card">
+                    <div>
+                      <p class="eyebrow">Ochrona danych</p>
+                      <h2>Bezpieczne przechowywanie</h2>
+                    </div>
+                    <div class="security-status-row">
+                      <span>Dane profili, podań i ampułek</span>
+                      <strong id="security-storage-status">sprawdzanie…</strong>
+                    </div>
+                    <p class="muted">Historia leczenia jest przechowywana lokalnie i chroniona mechanizmami dostępnymi na tym urządzeniu.</p>
+                  </article>
+
+                  <article class="card settings-card">
+                    <div class="card-heading-row">
+                      <div>
+                        <p class="eyebrow">Blokada aplikacji</p>
+                        <h2>PIN</h2>
+                      </div>
+                      <span id="security-pin-status" class="profile-count-badge">PIN jest wyłączony</span>
+                    </div>
+                    <form id="security-pin-form" class="security-pin-form">
+                      <label id="security-current-pin-wrap" hidden>
+                        <span>Obecny PIN</span>
+                        <input id="security-current-pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" autocomplete="current-password">
+                      </label>
+                      <label>
+                        <span>Nowy PIN (6–12 cyfr)</span>
+                        <input id="security-new-pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" autocomplete="new-password" required>
+                      </label>
+                      <label>
+                        <span>Powtórz nowy PIN</span>
+                        <input id="security-confirm-pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" autocomplete="new-password" required>
+                      </label>
+                      <div class="button-row-wrap">
+                        <button id="security-pin-submit-button" class="button button--primary button--small" type="submit">Włącz PIN</button>
+                        <button id="security-remove-pin-button" class="button button--danger button--small" type="button" hidden>Wyłącz PIN</button>
+                      </div>
+                    </form>
+                  </article>
+
+                  <article class="card settings-card">
+                    <div>
+                      <p class="eyebrow">Wygodne odblokowanie</p>
+                      <h2>Biometria i blokada automatyczna</h2>
+                    </div>
+                    <div class="security-status-row">
+                      <span>Odcisk palca lub rozpoznawanie twarzy</span>
+                      <strong id="security-biometric-status">sprawdzanie…</strong>
+                    </div>
+                    <button id="security-biometric-button" class="button button--secondary button--small" type="button" hidden>Włącz biometrię</button>
+                    <label class="settings-field-row">
+                      <span>
+                        <strong>Zablokuj po opuszczeniu aplikacji</strong>
+                        <small>PIN musi być włączony. Zawartość jest zasłaniana od razu.</small>
+                      </span>
+                      <select id="security-auto-lock" disabled>
+                        <option value="0">Natychmiast</option>
+                        <option value="1">Po 1 minucie</option>
+                        <option value="5">Po 5 minutach</option>
+                        <option value="15">Po 15 minutach</option>
+                        <option value="30">Po 30 minutach</option>
+                      </select>
+                    </label>
+                    <button id="security-lock-now-button" class="button button--secondary button--small" type="button" disabled>Zablokuj teraz</button>
+                  </article>
+                </section>
+
+                <section class="settings-panel settings-panel-stack" data-settings-panel="data" role="tabpanel" hidden>
+                  <article id="data-backup-section" class="card settings-card data-card">
+                    <div>
+                      <p class="eyebrow">Dokumentacja leczenia</p>
+                      <h2>Raporty i kopia danych</h2>
+                    </div>
+                    <p class="muted">Utwórz raport dla lekarza albo zaszyfrowaną kopię do późniejszego przywrócenia.</p>
+                    <div class="report-config-card" aria-label="Zakres raportu">
+                      <div class="report-config-heading">
+                        <strong>Zakres raportu</strong>
+                        <span id="report-scope-summary" class="muted">—</span>
+                      </div>
+                      <div class="report-config-grid">
+                        <label class="form-field">
+                          <span>Profil</span>
+                          <select id="report-profile-filter" aria-label="Wybierz profil do raportu"></select>
+                        </label>
+                        <label class="form-field">
+                          <span>Data od</span>
+                          <input id="report-date-from" type="date">
+                        </label>
+                        <label class="form-field">
+                          <span>Data do</span>
+                          <input id="report-date-to" type="date">
+                        </label>
+                        <label class="switch-row report-ampoule-toggle">
+                          <span><strong>Uwzględnij ampułki</strong><small>Numery i pozostałą ilość leku</small></span>
+                          <input id="report-include-ampoules" type="checkbox" role="switch" checked>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="data-main-actions" aria-label="Raporty i kopia danych">
+                      <button id="report-preview-button" class="data-main-button data-main-button--report" type="button" title="Podgląd i drukowanie raportu (Alt+P)">
+                        <span class="data-main-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-printer"></use></svg></span>
+                        <span><strong>Podgląd / Drukuj</strong><small>Zobacz tabelę przed wydrukiem</small></span>
+                        <svg class="app-icon data-main-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                      </button>
+                      <button id="export-report-button" class="data-main-button data-main-button--report" type="button" title="Eksport raportu do PDF, Word lub CSV (Alt+W: Word)">
+                        <span class="data-main-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-upload"></use></svg></span>
+                        <span><strong>Eksportuj raport</strong><small>PDF, Word (.docx) lub CSV</small></span>
+                        <svg class="app-icon data-main-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                      </button>
+                      <button id="backup-panel-button" class="data-main-button data-main-button--backup" type="button" title="Zapisz lub przywróć kopię danych">
+                        <span class="data-main-button__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-backup"></use></svg></span>
+                        <span><strong>Kopia zapasowa</strong><small>Zapisz lub przywróć chronioną kopię</small></span>
+                        <svg class="app-icon data-main-button__arrow" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                      </button>
+                    </div>
+                    <input id="import-file" class="sr-only" type="file" accept="application/json,.json,.ghbackup">
+                  </article>
+
+                  <article class="card settings-card settings-danger-card">
+                    <div>
+                      <p class="eyebrow">Operacja nieodwracalna</p>
+                      <h2>Usuwanie historii</h2>
+                    </div>
+                    <p>Usuwa wszystkie podania i pominięcia aktywnego profilu. Profil, pomiary i ustawienia pozostaną bez zmian.</p>
+                    <p class="settings-danger-card__warning">Przed usunięciem aplikacja poprosi o potwierdzenie. Operacji nie można cofnąć.</p>
+                    <button id="clear-data-button" class="button button--danger" type="button">Usuń wszystkie wpisy</button>
+                  </article>
+                </section>
+
+                <section class="settings-panel settings-panel-stack" data-settings-panel="about" role="tabpanel" hidden>
+                  <article class="card settings-card settings-update-box">
+                    <div>
+                      <p class="eyebrow">Wersja aplikacji</p>
+                      <h2>Aktualizacje</h2>
+                    </div>
+                    <div class="settings-version-row">
+                      <span>Zainstalowana wersja</span>
+                      <strong id="settings-version-label">v2.2.1</strong>
+                    </div>
+                    <p id="update-status" class="muted" role="status" aria-live="polite">Sprawdź, czy jest dostępna nowsza wersja aplikacji.</p>
+                    <div class="dialog-actions dialog-actions--start">
+                      <button id="check-update-button" class="button button--primary button--small" type="button">Sprawdź aktualizacje</button>
+                      <button id="download-update-button" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+                    </div>
+                    <details id="pwa-maintenance-controls" class="pwa-maintenance settings-advanced" hidden>
+                      <summary><span><strong>Pomoc techniczna</strong><small>Stan instalacji i pracy bez internetu</small></span></summary>
+                      <div class="settings-advanced__content">
+                      <div class="pwa-diagnostic-grid" aria-label="Stan aplikacji">
+                        <span>Aktualizacje</span>
+                        <strong id="pwa-worker-status" data-state="neutral">Sprawdzanie…</strong>
+                        <span>Zasoby offline</span>
+                        <strong id="pwa-cache-status" data-state="neutral">Sprawdzanie…</strong>
+                        <span>Połączenie</span>
+                        <strong id="pwa-online-status" data-state="neutral">Sprawdzanie…</strong>
+                        <span>Instalacja</span>
+                        <strong id="pwa-install-status" data-state="neutral">Sprawdzanie…</strong>
+                      </div>
+                      <p class="muted">Jeśli aplikacja nie odświeżyła się automatycznie, możesz ponownie pobrać jej pliki.</p>
+                      <div class="dialog-actions dialog-actions--start">
+                        <button id="refresh-pwa-resources-button" class="button button--secondary button--small" type="button">Odśwież aplikację</button>
+                        <button id="apply-pwa-update-button" class="button button--primary button--small is-hidden" type="button">Zastosuj nową wersję</button>
+                      </div>
+                      </div>
+                    </details>
+                  </article>
+
+                  <article class="card settings-card app-information-card">
+                    <div>
+                      <p class="eyebrow">O aplikacji</p>
+                      <h2>Informacje</h2>
+                    </div>
+                    <p>Aplikacja zapisuje historię leczenia. Nie dobiera dawki i nie zastępuje zaleceń lekarza.</p>
+                    <div class="settings-install-callout">
+                      <div class="settings-install-callout__icon" aria-hidden="true"><svg class="app-icon" focusable="false"><use href="#icon-download"></use></svg></div>
+                      <div><strong>Zainstaluj aplikację</strong><span>Dodaj ją do ekranu telefonu lub pulpitu komputera.</span></div>
+                      <button id="settings-install-button" class="button button--primary settings-install-button is-hidden" type="button">Zainstaluj aplikację teraz</button>
+                    </div>
+                  </article>
+
+                  <details class="settings-advanced privacy-policy-card">
+                    <summary>
+                      <span><strong>Polityka prywatności</strong><small>Jak aplikacja chroni i wykorzystuje dane</small></span>
+                    </summary>
+                    <div class="settings-advanced__content privacy-policy-content">
+                      <p><strong>Dane pozostają na urządzeniu.</strong> Twórca aplikacji nie otrzymuje historii leczenia i nie prowadzi kont użytkowników.</p>
+                      <p>Profile, podania, pomiary, ampułki i ustawienia służą wyłącznie do historii, raportów, przypomnień i licznika ampułki. Nie są sprzedawane ani używane do reklam.</p>
+                      <p>Kopie zapasowe są szyfrowane hasłem użytkownika. Eksport zapisuje plik w wybranym przez użytkownika miejscu, dlatego należy chronić go we własnym zakresie.</p>
+                      <p>Powiadomienia i dostęp do plików są używane tylko po wykonaniu odpowiedniej czynności. Wersja Android nie prosi o mikrofon ani dostęp do internetu.</p>
+                      <p>Dane można usunąć w aplikacji, przez wyczyszczenie jej danych w systemie albo odinstalowanie. Aplikacja nie dobiera dawki i nie zastępuje zaleceń lekarza.</p>
+                      <p class="muted">Pełna polityka prywatności obowiązuje od 9 sierpnia 2026 r. i znajduje się w pliku privacy.html dołączonym do projektu.</p>
+                    </div>
+                  </details>
+
+                  <details id="settings-advanced-permissions" class="settings-advanced">
+                    <summary>
+                      <span><strong>Opcje zaawansowane</strong><small>Status zgód urządzenia</small></span>
+                    </summary>
+                    <div class="settings-advanced__content">
+                      <article class="card settings-card">
+                        <div>
+                          <p class="eyebrow">Dostęp urządzenia</p>
+                          <h2>Zgody aplikacji</h2>
+                        </div>
+                        <div class="permission-list">
+                          <div class="permission-row--microphone"><span>Mikrofon</span><strong id="microphone-permission-settings">sprawdzanie…</strong></div>
+                          <div><span>Powiadomienia</span><strong id="notification-permission-settings">sprawdzanie…</strong></div>
+                          <div><span>Trwałe przechowywanie</span><strong id="storage-permission-settings">sprawdzanie…</strong></div>
+                        </div>
+                        <button id="open-permissions-button" class="button button--secondary button--small" type="button">Otwórz ustawienia zgód</button>
+                      </article>
+                    </div>
+                  </details>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
